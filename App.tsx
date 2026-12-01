@@ -17,7 +17,7 @@ import {
 // SUPABASE REST API CONFIGURATION (Zero-Dependency Public Reviews Storage)
 // ============================================================================
 
-const SUPABASE_URL = 'https://rryevtgshlihltfahicp.supabase.co';
+const SUPABASE_URL = 'https://rreyevtgshhiihtfahicp.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_sjkeLFBVt3ZQvhfzfhIfLA_ezZSUHIa';
 const SUPABASE_REVIEWS_ENDPOINT = `${SUPABASE_URL}/rest/v1/reviews`;
 const LOCAL_REVIEWS_STORAGE_KEY = 'kf_exposure_reviews_fallback_v1';
