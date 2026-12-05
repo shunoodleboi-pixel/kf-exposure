@@ -11,6 +11,7 @@ import {
   Star,
   Send,
   CheckCircle2,
+  Menu,
 } from 'lucide-react';
 
 // ============================================================================
@@ -68,8 +69,29 @@ interface FaqItem {
 }
 
 const INSTAGRAM_URL = 'https://instagram.com/kf.exposure';
-const HERO_IMAGE =
-  'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=2000&q=85';
+// Homepage hero slideshow — swap these for any 3 of your best landscape shots.
+const HERO_IMAGES: { url: string; alt: string }[] = [
+  {
+    url: 'https://i.postimg.cc/cHr4GHct/softball-NJC-vs-RI-2026-brian-65.jpg',
+    alt: 'Softball field action',
+  },
+  {
+    url: 'https://i.postimg.cc/6QzL1HHt/IMG-3144.jpg',
+    alt: 'Live event coverage',
+  },
+  {
+    url: 'https://i.postimg.cc/qvx54xbH/Whats-App-Image-2026-12-01-at-11-24-43-PM.jpg',
+    alt: 'Automotive shoot at dusk',
+  },
+];
+const HERO_SLIDE_INTERVAL_MS = 5000;
+
+const NAV_LINKS = [
+  { href: '#about', label: 'About' },
+  { href: '#services', label: 'What I Do' },
+  { href: '#reviews', label: 'Reviews' },
+  { href: '#faq', label: 'FAQ' },
+];
 
 const ALL_SERVICES_DATA: ServiceItem[] = [
   {
@@ -392,6 +414,8 @@ const FAQ_DATA: FaqItem[] = [
 
 export function App() {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [heroIndex, setHeroIndex] = useState(0);
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
   const [expandedCardSlot, setExpandedCardSlot] = useState<'left' | 'right'>(
     'left'
@@ -596,6 +620,44 @@ export function App() {
     }
   };
 
+  // Hero slideshow: advance every few seconds, unless the visitor prefers reduced motion.
+  useEffect(() => {
+    if (HERO_IMAGES.length < 2) return;
+    const reduceMotion = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    if (reduceMotion) return;
+    const timer = window.setTimeout(() => {
+      setHeroIndex((i) => (i + 1) % HERO_IMAGES.length);
+    }, HERO_SLIDE_INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [heroIndex]);
+
+  // Preload the remaining hero photos so each fade is smooth.
+  useEffect(() => {
+    HERO_IMAGES.slice(1).forEach(({ url }) => {
+      const img = new Image();
+      img.src = url;
+    });
+  }, []);
+
+  // Close the mobile menu with Escape, or when the screen grows to desktop size.
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 640) setIsMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [isMobileMenuOpen]);
+
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 36);
@@ -758,7 +820,7 @@ export function App() {
 
       <header
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-          isScrolled
+          isScrolled || isMobileMenuOpen
             ? 'bg-[#111111]/90 backdrop-blur-md border-b border-white/10 py-3.5'
             : 'bg-transparent py-5'
         }`}
@@ -766,36 +828,22 @@ export function App() {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-between">
           <a
             href="#top"
+            onClick={() => setIsMobileMenuOpen(false)}
             className="font-heading text-base sm:text-lg font-bold tracking-[0.06em] text-[#F8F8F8] hover:opacity-80 transition-opacity"
           >
             kf.exposure
           </a>
 
-          <nav className="flex items-center gap-6 sm:gap-8">
-            <a
-              href="#about"
-              className="hidden sm:inline-block text-xs uppercase tracking-[0.16em] text-white/75 hover:text-white transition-colors"
-            >
-              About
-            </a>
-            <a
-              href="#services"
-              className="hidden sm:inline-block text-xs uppercase tracking-[0.16em] text-white/75 hover:text-white transition-colors"
-            >
-              What I Do
-            </a>
-            <a
-              href="#reviews"
-              className="hidden sm:inline-block text-xs uppercase tracking-[0.16em] text-white/75 hover:text-white transition-colors"
-            >
-              Reviews
-            </a>
-            <a
-              href="#faq"
-              className="hidden sm:inline-block text-xs uppercase tracking-[0.16em] text-white/75 hover:text-white transition-colors"
-            >
-              FAQ
-            </a>
+          <nav aria-label="Main" className="flex items-center gap-3 sm:gap-8">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="hidden sm:inline-block text-xs uppercase tracking-[0.16em] text-white/75 hover:text-white transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
             <a
               href={INSTAGRAM_URL}
               target="_blank"
@@ -806,20 +854,83 @@ export function App() {
               <Instagram className="w-3.5 h-3.5" />
               <span className="hidden xs:inline">Instagram</span>
             </a>
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen((open) => !open)}
+              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-menu"
+              className="sm:hidden inline-flex items-center justify-center w-9 h-9 border border-white/25 text-[#F8F8F8] hover:bg-white hover:text-[#111111] transition-colors"
+            >
+              {isMobileMenuOpen ? (
+                <X className="w-4 h-4" />
+              ) : (
+                <Menu className="w-4 h-4" />
+              )}
+            </button>
           </nav>
         </div>
+
+        <AnimatePresence>
+          {isMobileMenuOpen ? (
+            <motion.nav
+              id="mobile-menu"
+              aria-label="Mobile"
+              key="mobile-menu"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              className="sm:hidden overflow-hidden"
+            >
+              <ul className="px-5 pt-3 pb-2 flex flex-col">
+                {NAV_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <a
+                      href={link.href}
+                      onClick={(e) => {
+                        // Close the menu first, then scroll — closing it mid-scroll cancels the scroll.
+                        e.preventDefault();
+                        setIsMobileMenuOpen(false);
+                        window.setTimeout(() => {
+                          document
+                            .querySelector(link.href)
+                            ?.scrollIntoView({ behavior: 'smooth' });
+                          window.history.replaceState(null, '', link.href);
+                        }, 240);
+                      }}
+                      className="block py-3 border-b border-white/10 text-sm uppercase tracking-[0.16em] text-white/85 hover:text-white transition-colors"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </motion.nav>
+          ) : null}
+        </AnimatePresence>
       </header>
 
       <section
         id="top"
         className="relative h-screen min-h-[580px] w-full flex flex-col items-center justify-center overflow-hidden"
       >
-        <div className="absolute inset-0">
-          <img
-            src={HERO_IMAGE}
-            alt="Camera lens in low-key editorial lighting"
-            className="w-full h-full object-cover object-center scale-105"
-          />
+        <div className="absolute inset-0 bg-[#111111]">
+          <AnimatePresence initial={false}>
+            <motion.img
+              key={HERO_IMAGES[heroIndex].url}
+              src={HERO_IMAGES[heroIndex].url}
+              alt={HERO_IMAGES[heroIndex].alt}
+              initial={{ opacity: 0, scale: 1.08 }}
+              animate={{ opacity: 1, scale: 1.03 }}
+              exit={{ opacity: 0 }}
+              transition={{
+                opacity: { duration: 1.2, ease: 'easeInOut' },
+                scale: { duration: HERO_SLIDE_INTERVAL_MS / 1000 + 1.2, ease: 'linear' },
+              }}
+              className="absolute inset-0 w-full h-full object-cover object-center"
+            />
+          </AnimatePresence>
           <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/60 to-[#111111]" />
         </div>
 
@@ -845,6 +956,25 @@ export function App() {
             </a>
           </div>
         </div>
+
+        {HERO_IMAGES.length > 1 ? (
+          <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
+            {HERO_IMAGES.map((img, idx) => (
+              <button
+                key={img.url}
+                type="button"
+                aria-label={`Show photo ${idx + 1} of ${HERO_IMAGES.length}`}
+                aria-current={heroIndex === idx}
+                onClick={() => setHeroIndex(idx)}
+                className={`h-1 transition-all duration-500 ${
+                  heroIndex === idx
+                    ? 'w-7 bg-white'
+                    : 'w-2.5 bg-white/35 hover:bg-white/60'
+                }`}
+              />
+            ))}
+          </div>
+        ) : null}
 
         <a
           href="#about"
@@ -916,6 +1046,16 @@ export function App() {
                     }}
                     onPointerDown={handleCardPointerDown}
                     onClick={(e) => handleCardClick(e, service.id)}
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={expandedCardId === service.id}
+                    aria-label={`${service.title}: show rates and details`}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggleCardExpansion(service.id);
+                      }
+                    }}
                     style={{
                       width: `${collapsedCardWidthPx}px`,
                       minWidth: `${collapsedCardWidthPx}px`,
@@ -1229,10 +1369,14 @@ export function App() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-[10px] uppercase tracking-[0.16em] text-black/55 mb-1.5">
+                      <label
+                        htmlFor="review-name"
+                        className="block text-[10px] uppercase tracking-[0.16em] text-black/55 mb-1.5"
+                      >
                         Your Name
                       </label>
                       <input
+                        id="review-name"
                         type="text"
                         required
                         maxLength={60}
@@ -1244,10 +1388,14 @@ export function App() {
                     </div>
 
                     <div>
-                      <label className="block text-[10px] uppercase tracking-[0.16em] text-black/55 mb-1.5">
+                      <label
+                        htmlFor="review-service"
+                        className="block text-[10px] uppercase tracking-[0.16em] text-black/55 mb-1.5"
+                      >
                         Shoot Type
                       </label>
                       <select
+                        id="review-service"
                         value={reviewService}
                         onChange={(e) => setReviewService(e.target.value)}
                         className="w-full border border-black/20 bg-[#F8F8F8] px-3.5 py-2.5 text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
@@ -1260,10 +1408,17 @@ export function App() {
                     </div>
 
                     <div>
-                      <label className="block text-[10px] uppercase tracking-[0.16em] text-black/55 mb-1.5">
+                      <p
+                        id="review-rating-label"
+                        className="block text-[10px] uppercase tracking-[0.16em] text-black/55 mb-1.5"
+                      >
                         Rating
-                      </label>
-                      <div className="flex items-center gap-1.5 h-[42px]">
+                      </p>
+                      <div
+                        role="group"
+                        aria-labelledby="review-rating-label"
+                        className="flex items-center gap-1.5 h-[42px]"
+                      >
                         {[1, 2, 3, 4, 5].map((starValue) => {
                           const active =
                             (hoverRating ?? reviewRating) >= starValue;
@@ -1272,6 +1427,7 @@ export function App() {
                               key={starValue}
                               type="button"
                               aria-label={`Rate ${starValue} out of 5 stars`}
+                              aria-pressed={reviewRating === starValue}
                               onMouseEnter={() => setHoverRating(starValue)}
                               onMouseLeave={() => setHoverRating(null)}
                               onClick={() => setReviewRating(starValue)}
@@ -1292,10 +1448,14 @@ export function App() {
                   </div>
 
                   <div>
-                    <label className="block text-[10px] uppercase tracking-[0.16em] text-black/55 mb-1.5">
+                    <label
+                      htmlFor="review-comment"
+                      className="block text-[10px] uppercase tracking-[0.16em] text-black/55 mb-1.5"
+                    >
                       Your Review
                     </label>
                     <textarea
+                      id="review-comment"
                       required
                       rows={3}
                       maxLength={500}
@@ -1529,6 +1689,9 @@ export function App() {
                 exit={{ opacity: 0, y: 12, scale: 0.98 }}
                 transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                 onClick={(e) => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-label={`${galleryModalService.title} past work`}
                 className="pointer-events-auto relative w-full max-w-5xl my-2 sm:my-4 bg-[#141414] text-white border border-white/15 shadow-2xl"
               >
                 <div className="sticky top-0 z-20 bg-[#141414]/95 backdrop-blur-md border-b border-white/10 px-5 sm:px-8 py-4 sm:py-5 flex items-center justify-between gap-4">
@@ -1546,6 +1709,7 @@ export function App() {
                     type="button"
                     onClick={() => setGalleryModalService(null)}
                     aria-label="Close past work preview"
+                    autoFocus
                     className="p-2.5 border border-white/20 text-white hover:bg-white hover:text-[#111111] transition-colors"
                   >
                     <X className="w-5 h-5" />
