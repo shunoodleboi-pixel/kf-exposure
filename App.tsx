@@ -195,14 +195,16 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
     "imageAlt": "Parade formations on a school field, filmed from the stands",
     "overview": "Event coverage, highlight videos and short-form content — filmed and edited in-house.",
     "whatToExpect": [
-      "Event coverage and highlight videos, filmed handheld or on gimbal",
+      "Event coverage and highlight videos",
       "Vertical 9:16 reels and short-form content for Instagram and TikTok",
       "Edited in DaVinci Resolve or Premiere Pro, with colour grading and audio sync",
       "Up to 3 revision drafts included for video edits"
     ],
     "rates": [
-      "Video shoot: $70/hr",
-      "Editing: $50–100 per video (based on complexity)"
+      "Lead shooting: $50/hr",
+      "Assisting: $30/hr",
+      "Editing: $50–100 per video (based on complexity)",
+      "Heavier edits: custom quote"
     ],
     "timings": "Hourly shoot sessions · 5–10 days delivery depending on length",
     "deliverables": "Edited videos in landscape or vertical formats, ready to post.",
@@ -1290,7 +1292,7 @@ export function App() {
                             : `${expandedCardWidthPx}px`,
                           height: `${cardHeightPx}px`,
                         }}
-                        className="p-6 sm:p-8 flex flex-col justify-between"
+                        className="p-6 sm:p-8 flex flex-col justify-between gap-5 overflow-y-auto overscroll-contain"
                       >
                         <div className="space-y-4">
                           <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-3.5">
