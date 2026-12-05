@@ -1046,16 +1046,6 @@ export function App() {
                   Hey, I&apos;m Brian Tay, former President of National Junior College Production Society, with over 100 hours of school photo and video coverage. From fast-paced sports to slow musical events, I aim to take my learnt skills from school to the real world — capturing moments as they happen, for others, as I have for my school.
                 </p>
               </div>
-
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <button
-                  type="button"
-                  onClick={() => openBooking()}
-                  className="inline-flex items-center gap-2 bg-[#111111] text-white px-5 py-3 text-xs font-medium uppercase tracking-[0.14em] hover:bg-black/85 transition-colors"
-                >
-                  <CalendarCheck className="w-3.5 h-3.5" />
-                  <span>Book a Shoot</span>
-                </button>              </div>
             </div>
 
             <div className="md:col-span-7">
