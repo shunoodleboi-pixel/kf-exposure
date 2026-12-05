@@ -1083,13 +1083,7 @@ export function App() {
                     key={block.id}
                     className={idx > 0 ? 'pt-10 sm:pt-12 border-t border-black/10' : ''}
                   >
-                    <h2
-                      className={`font-heading font-bold uppercase tracking-[0.04em] ${
-                        idx === 0
-                          ? 'text-4xl sm:text-5xl lg:text-6xl'
-                          : 'text-3xl sm:text-4xl'
-                      }`}
-                    >
+                    <h2 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-[0.04em]">
                       {block.heading}
                     </h2>
                     <div className="mt-5 sm:mt-6 max-w-[34rem] space-y-5 font-heading font-normal text-base/[1.8] sm:text-[17px]/[1.8] lg:text-lg/[1.8] tracking-[0.005em] text-black/75">
