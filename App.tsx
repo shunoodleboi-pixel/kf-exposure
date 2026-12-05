@@ -114,7 +114,7 @@ const ABOUT_BLOCKS: { id: string; heading: string; content: React.ReactNode }[] 
     heading: 'Why Work With Me',
     content: (
       <p>
-        I edit both photos and video myself, with professional equipment to get the best result — fast turnaround, and flexible around your schedule.
+        I have strong experience in photo and video editing, including DaVinci Resolve and Adobe Premiere Pro. With professional equipment to get the best result, I can ensure fast and reliable turnarounds, whilst being flexible around your schedule.
       </p>
     ),
   },
