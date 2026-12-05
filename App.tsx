@@ -110,29 +110,12 @@ const ABOUT_BLOCKS: { id: string; heading: string; content: React.ReactNode }[] 
     ),
   },
   {
-    // PLACEHOLDER TEXT — replace with your own.
     id: 'why',
     heading: 'Why Work With Me',
     content: (
-      <>
-        <p>
-          Every shoot is planned around you — what you want to remember, and how you want it to feel.
-        </p>
-        <ul className="space-y-3">
-          <li className="flex gap-3">
-            <span className="mt-[0.7em] h-px w-4 shrink-0 bg-black/40" />
-            <span><span className="font-medium text-[#111111]">Easy to work with.</span> Clear communication from booking to delivery.</span>
-          </li>
-          <li className="flex gap-3">
-            <span className="mt-[0.7em] h-px w-4 shrink-0 bg-black/40" />
-            <span><span className="font-medium text-[#111111]">Ready for the moment.</span> Fast action or quiet details — always watching for the shot.</span>
-          </li>
-          <li className="flex gap-3">
-            <span className="mt-[0.7em] h-px w-4 shrink-0 bg-black/40" />
-            <span><span className="font-medium text-[#111111]">Quick turnaround.</span> Edited photos delivered within 3–5 days.</span>
-          </li>
-        </ul>
-      </>
+      <p>
+        I edit both photos and video myself, with professional equipment to get the best result — fast turnaround, and flexible around your schedule.
+      </p>
     ),
   },
 ];
