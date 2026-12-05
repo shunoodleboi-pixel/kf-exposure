@@ -2,12 +2,13 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
 import * as Accordion from '@radix-ui/react-accordion';
 import { motion, AnimatePresence } from 'framer-motion';
+import { WorkSection } from './WorkSection';
 import {
   Instagram,
   ChevronDown,
   X,
   ArrowUpRight,
-  Images,
+  ArrowUp,
   Star,
   Send,
   CheckCircle2,
@@ -36,7 +37,7 @@ interface ReviewItem {
   createdAtMs: number;
 }
 
-interface GalleryMediaItem {
+export interface GalleryMediaItem {
   url: string;
   caption: string;
   aspect: string;
@@ -44,7 +45,7 @@ interface GalleryMediaItem {
   type?: 'image' | 'video';
 }
 
-interface ServiceItem {
+export interface ServiceItem {
   id: string;
   category: string;
   title: string;
@@ -90,6 +91,7 @@ const HERO_SLIDE_INTERVAL_MS = 5000;
 
 const NAV_LINKS = [
   { href: '#about', label: 'About' },
+  { href: '#work', label: 'Work' },
   { href: '#services', label: 'What I Do' },
   { href: '#reviews', label: 'Reviews' },
   { href: '#faq', label: 'FAQ' },
@@ -423,8 +425,7 @@ export function App() {
     'left'
   );
   const [carouselViewportWidth, setCarouselViewportWidth] = useState<number>(0);
-  const [galleryModalService, setGalleryModalService] =
-    useState<ServiceItem | null>(null);
+  const [workFilter, setWorkFilter] = useState<string>('all');
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
 
   // Interactive Reviews State
@@ -703,20 +704,6 @@ export function App() {
       emblaApi.off('reInit', onSelect);
     };
   }, [emblaApi, onSelect]);
-
-  useEffect(() => {
-    if (!galleryModalService) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setGalleryModalService(null);
-    };
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [galleryModalService]);
 
   const handleCardPointerDown = (e: React.PointerEvent) => {
     pointerStartRef.current = { x: e.clientX, y: e.clientY };
@@ -1020,15 +1007,21 @@ export function App() {
         </div>
       </section>
 
+      <WorkSection
+        services={SERVICES_DATA}
+        filter={workFilter}
+        onFilterChange={setWorkFilter}
+      />
+
       <section
         id="services"
-        className="bg-[#111111] text-[#F8F8F8] py-14 sm:py-20 overflow-hidden"
+        className="bg-[#111111] text-[#F8F8F8] py-14 sm:py-20 overflow-hidden border-t border-white/10"
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
             <div>
               <p className="text-[11px] uppercase tracking-[0.22em] text-white/50 mb-2">
-                02 / Services &amp; Rates
+                03 / Services &amp; Rates
               </p>
               <h2 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-[0.04em] text-white">
                 What I Do
@@ -1269,17 +1262,24 @@ export function App() {
                             <span>Book via DM</span>
                           </a>
 
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setGalleryModalService(expandedService);
-                            }}
-                            className="inline-flex items-center gap-2 border border-white/25 text-white px-4 py-2.5 text-xs uppercase tracking-[0.14em] hover:bg-white hover:text-[#111111] transition-colors"
-                          >
-                            <Images className="w-3.5 h-3.5" />
-                            <span>Past Work</span>
-                          </button>
+                          {expandedService.sampleImages.length > 0 ? (
+                            <a
+                              href="#work"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setWorkFilter(expandedService.id);
+                                setExpandedCardId(null);
+                                document
+                                  .getElementById('work')
+                                  ?.scrollIntoView({ behavior: 'smooth' });
+                              }}
+                              className="inline-flex items-center gap-2 border border-white/25 text-white px-4 py-2.5 text-xs uppercase tracking-[0.14em] hover:bg-white hover:text-[#111111] transition-colors"
+                            >
+                              <ArrowUp className="w-3.5 h-3.5" />
+                              <span>See {expandedService.title} Work</span>
+                            </a>
+                          ) : null}
                         </div>
                       </motion.div>
                     </motion.div>
@@ -1330,7 +1330,7 @@ export function App() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
             <div>
               <p className="text-[11px] uppercase tracking-[0.22em] text-black/50 mb-2">
-                03 / Feedback
+                04 / Feedback
               </p>
               <h2 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-[0.04em]">
                 Reviews
@@ -1582,7 +1582,7 @@ export function App() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
             <div className="lg:col-span-4">
               <p className="text-[11px] uppercase tracking-[0.22em] text-black/50 mb-2">
-                04 / Info
+                05 / Info
               </p>
               <h2 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-[0.04em]">
                 FAQ
@@ -1679,102 +1679,6 @@ export function App() {
         </div>
       </footer>
 
-      <AnimatePresence>
-        {galleryModalService ? (
-          <motion.div
-            key="past-work-modal"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            onClick={() => setGalleryModalService(null)}
-            className="fixed inset-0 z-50 h-screen w-screen overflow-y-auto overflow-x-hidden overscroll-contain bg-black/90 backdrop-blur-sm"
-          >
-            <div className="min-h-full flex items-start justify-center p-4 sm:p-6 lg:p-10">
-              <motion.div
-                initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 12, scale: 0.98 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                onClick={(e) => e.stopPropagation()}
-                role="dialog"
-                aria-modal="true"
-                aria-label={`${galleryModalService.title} past work`}
-                className="pointer-events-auto relative w-full max-w-5xl my-2 sm:my-4 bg-[#141414] text-white border border-white/15 shadow-2xl"
-              >
-                <div className="sticky top-0 z-20 bg-[#141414]/95 backdrop-blur-md border-b border-white/10 px-5 sm:px-8 py-4 sm:py-5 flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-white/50">
-                      Selected Work · {galleryModalService.category} · Scroll to
-                      explore
-                    </p>
-                    <h3 className="font-heading text-xl sm:text-2xl font-bold uppercase tracking-[0.06em] text-white">
-                      {galleryModalService.title} Past Work
-                    </h3>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setGalleryModalService(null)}
-                    aria-label="Close past work preview"
-                    autoFocus
-                    className="p-2.5 border border-white/20 text-white hover:bg-white hover:text-[#111111] transition-colors"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <div className="p-5 sm:p-8">
-                  {galleryModalService.sampleImages.length === 0 ? (
-                    <div className="py-16 sm:py-24 text-center">
-                      <p className="text-xs sm:text-sm uppercase tracking-[0.2em] text-white/45">
-                        Coming soon
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="columns-1 md:columns-2 gap-6 sm:gap-8 space-y-6 sm:space-y-8">
-                      {galleryModalService.sampleImages
-                        .slice(0, 6)
-                        .map((sample, sIdx) => {
-                          const isVideo = sample.type === 'video';
-
-                          return (
-                            <figure
-                              key={sIdx}
-                              className="break-inside-avoid group border border-white/10 bg-[#181818] overflow-hidden flex flex-col"
-                            >
-                              <div className="overflow-hidden bg-[#0E0E0E] relative w-full">
-                                {isVideo ? (
-                                  <video
-                                    src={sample.url}
-                                    controls
-                                    playsInline
-                                    muted
-                                    loop
-                                    preload="metadata"
-                                    className="w-full h-auto block"
-                                  />
-                                ) : (
-                                  <img
-                                    src={sample.url}
-                                    alt={sample.caption}
-                                    loading={sIdx < 2 ? 'eager' : 'lazy'}
-                                    decoding="async"
-                                    className="w-full h-auto block"
-                                  />
-                                )}
-                              </div>
-                            </figure>
-                          );
-                        })}
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-            </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
     </div>
   );
 }
