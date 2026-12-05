@@ -49,3 +49,15 @@ body {
   .collage-up, .collage-down, .collage-left, .collage-right { animation: none; }
   .collage-mask-x > div { overflow-x: auto; }
 }
+
+/* ---- Equaliser layout for small photo sets: columns gently bob out of sync ---- */
+@keyframes eq-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.collage-eq { animation: eq-bob 5s ease-in-out infinite; will-change: transform; }
+.collage:hover .collage-eq,
+.collage:focus-within .collage-eq { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .collage-eq { animation: none; }
+}

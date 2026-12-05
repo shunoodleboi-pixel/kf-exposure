@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X, Play } from 'lucide-react';
 import type { ServiceItem } from './App';
@@ -106,8 +106,55 @@ function Tile({
   );
 }
 
+/** Equaliser grid that reports when its columns are too tall to fit (checked as photos load). */
+function EqFit({
+  onTooTall,
+  className,
+  style,
+  children,
+}: {
+  onTooTall: () => void;
+  className: string;
+  style: React.CSSProperties;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const report = useRef(onTooTall);
+  report.current = onTooTall;
+
+  useEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const check = () => {
+      if (!box.offsetParent) return; // hidden (phone layout)
+      const limit = box.clientHeight;
+      const tooTall = [...box.querySelectorAll<HTMLElement>('[data-eq-col]')].some((col) => {
+        const stack = col.firstElementChild as HTMLElement | null;
+        const pad = parseFloat(getComputedStyle(col).paddingTop) || 0;
+        // +12px leaves room for the bobbing motion
+        return stack ? pad + stack.offsetHeight + 12 > limit : false;
+      });
+      if (tooTall) report.current();
+    };
+    const ro = new ResizeObserver(check);
+    ro.observe(box);
+    box.querySelectorAll('.collage-eq').forEach((el) => ro.observe(el));
+    check();
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref} className={className} style={style}>
+      {children}
+    </div>
+  );
+}
+
 export function AboutCollage({ items, onOpen }: CollageProps) {
   const [filter, setFilter] = useState('all');
+  // Which filter's equaliser layout turned out too tall to fit (it then scrolls instead).
+  const [overflowFor, setOverflowFor] = useState<string | null>(null);
+  const eqOverflow = overflowFor === filter;
 
   // Filter buttons: "All" plus one per type of work, in the order they first appear.
   const categories = useMemo(() => {
@@ -139,8 +186,19 @@ export function AboutCollage({ items, onOpen }: CollageProps) {
     }
   }
 
-  // Only 1–2 items (e.g. Videography for now): show them large instead of scrolling.
-  const featured = shown.length > 0 && shown.length < 3;
+  // Not enough photos to fill the scrolling columns? Show each one once in an
+  // "equaliser" layout instead: staggered columns that end at different heights.
+  const smallSet = shown.length > 0 && shown.length < MIN_TILES;
+  const useEqDesktop = smallSet && !eqOverflow;
+  const useEqMobile = shown.length > 0 && shown.length < 12;
+  const eqCols = Math.min(3, shown.length);
+  const eqColumns = Array.from({ length: eqCols }, (_, c) =>
+    shown.map((item, i) => ({ item, i })).filter(({ i }) => i % eqCols === c)
+  );
+  const eqOffsets = ['pt-0', 'pt-14', 'pt-7'];
+  const eqMobileColumns = [0, 1].map((c) =>
+    shown.map((item, i) => ({ item, i })).filter(({ i }) => i % 2 === c)
+  );
 
   // Desktop: 3 vertical columns drifting up / down / up at different speeds.
   const columnCount = 3;
@@ -198,69 +256,120 @@ export function AboutCollage({ items, onOpen }: CollageProps) {
           transition={{ duration: 0.3, ease: 'easeOut' }}
           className="relative md:flex-1 md:min-h-0"
         >
-          {featured ? (
-            <div className="flex flex-col justify-center gap-3 md:h-full">
-              {shown.map((item, i) => (
-                <Tile
-                  key={item.url}
-                  item={item}
-                  index={i}
-                  duplicate={false}
-                  onOpen={open}
-                  className={`w-full aspect-video ${shown.length > 1 ? 'md:max-h-[calc(50%-0.375rem)]' : ''}`}
-                  imgClassName="w-full h-full object-cover block"
-                />
+          {/* ---------- Desktop / tablet ---------- */}
+          {useEqDesktop ? (
+            <EqFit
+              onTooTall={() => setOverflowFor(filter)}
+              className="hidden md:grid gap-3 h-full overflow-hidden"
+              style={{ gridTemplateColumns: `repeat(${eqCols}, minmax(0, 1fr))` }}
+            >
+              {eqColumns.map((col, c) => (
+                <div key={c} data-eq-col className={`${eqOffsets[c]} pb-3`}>
+                  <div
+                    className="collage-eq"
+                    style={{
+                      animationDelay: `${c * -1.3}s`,
+                      animationDuration: `${5 + c * 0.8}s`,
+                    }}
+                  >
+                    {col.map(({ item, i }, n) => (
+                      <motion.div
+                        key={item.url}
+                        initial={{ opacity: 0, y: 40 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5, delay: 0.06 * (n * eqCols + c), ease: [0.22, 1, 0.36, 1] }}
+                      >
+                        <Tile
+                          item={item}
+                          index={i}
+                          duplicate={false}
+                          onOpen={open}
+                          className="w-full mb-3 block"
+                          imgClassName="w-full h-auto block"
+                        />
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </EqFit>
+          ) : (
+            <div className="hidden md:grid grid-cols-3 gap-3 h-full overflow-hidden collage-mask-y">
+              {columns.map((col, c) => (
+                <div key={c} className="relative overflow-hidden">
+                  <div className={`flex flex-col ${columnStyles[c]}`}>
+                    {/* 4 copies (the animation moves by half = 2 copies), so tall collages never show a gap. */}
+                    {[0, 1, 2, 3].map((copy) =>
+                      col.map(({ item, i, key, dup }) => (
+                        <Tile
+                          key={`${copy}-${key}`}
+                          item={item}
+                          index={i}
+                          duplicate={copy > 0 || dup}
+                          onOpen={open}
+                          className="w-full mb-3"
+                          imgClassName="w-full h-auto block"
+                        />
+                      ))
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* ---------- Phones ---------- */}
+          {useEqMobile ? (
+            <div className="md:hidden grid grid-cols-2 gap-2.5">
+              {eqMobileColumns.map((col, c) => (
+                <div key={c} className={c === 1 ? 'pt-10' : ''}>
+                  <div
+                    className="collage-eq"
+                    style={{ animationDelay: `${c * -1.5}s`, animationDuration: `${5 + c}s` }}
+                  >
+                    {col.map(({ item, i }, n) => (
+                      <motion.div
+                        key={item.url}
+                        initial={{ opacity: 0, y: 30 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.45, delay: 0.06 * (n * 2 + c), ease: [0.22, 1, 0.36, 1] }}
+                      >
+                        <Tile
+                          item={item}
+                          index={i}
+                          duplicate={false}
+                          onOpen={open}
+                          className="w-full mb-2.5 block"
+                          imgClassName="w-full h-auto block"
+                        />
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           ) : (
-            <>
-              {/* Desktop / tablet */}
-              <div className="hidden md:grid grid-cols-3 gap-3 h-full overflow-hidden collage-mask-y">
-                {columns.map((col, c) => (
-                  <div key={c} className="relative overflow-hidden">
-                    <div className={`flex flex-col ${columnStyles[c]}`}>
-                      {/* 4 copies (the animation moves by half = 2 copies), so tall collages never show a gap. */}
-                      {[0, 1, 2, 3].map((copy) =>
-                        col.map(({ item, i, key, dup }) => (
-                          <Tile
-                            key={`${copy}-${key}`}
-                            item={item}
-                            index={i}
-                            duplicate={copy > 0 || dup}
-                            onOpen={open}
-                            className="w-full mb-3"
-                            imgClassName="w-full h-auto block"
-                          />
-                        ))
-                      )}
-                    </div>
+            <div className="md:hidden -mx-5 space-y-2.5 overflow-hidden collage-mask-x">
+              {rows.map((row, r) => (
+                <div key={r} className="overflow-hidden">
+                  <div className={`flex w-max ${rowStyles[r]}`}>
+                    {[0, 1].map((copy) =>
+                      row.map(({ item, i, key, dup }) => (
+                        <Tile
+                          key={`${copy}-${key}`}
+                          item={item}
+                          index={i}
+                          duplicate={copy > 0 || dup}
+                          onOpen={open}
+                          className="h-40 mr-2.5"
+                          imgClassName="h-40 w-auto max-w-none block"
+                        />
+                      ))
+                    )}
                   </div>
-                ))}
-              </div>
-
-              {/* Phones */}
-              <div className="md:hidden -mx-5 space-y-2.5 overflow-hidden collage-mask-x">
-                {rows.map((row, r) => (
-                  <div key={r} className="overflow-hidden">
-                    <div className={`flex w-max ${rowStyles[r]}`}>
-                      {[0, 1].map((copy) =>
-                        row.map(({ item, i, key, dup }) => (
-                          <Tile
-                            key={`${copy}-${key}`}
-                            item={item}
-                            index={i}
-                            duplicate={copy > 0 || dup}
-                            onOpen={open}
-                            className="h-40 mr-2.5"
-                            imgClassName="h-40 w-auto max-w-none block"
-                          />
-                        ))
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>
+                </div>
+              ))}
+            </div>
           )}
         </motion.div>
       </AnimatePresence>
