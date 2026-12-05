@@ -70,14 +70,16 @@ interface FaqItem {
 
 const INSTAGRAM_URL = 'https://instagram.com/kf.exposure';
 // Homepage hero slideshow — swap these for any 3 of your best landscape shots.
-const HERO_IMAGES: { url: string; alt: string }[] = [
+// Set noZoom on a photo to skip the slow zoom (keeps already-soft shots crisp).
+const HERO_IMAGES: { url: string; alt: string; noZoom?: boolean }[] = [
   {
     url: 'https://i.postimg.cc/cHr4GHct/softball-NJC-vs-RI-2026-brian-65.jpg',
     alt: 'Softball field action',
   },
   {
-    url: '/hero-guitar.jpg',
+    url: '/hero-guitar.png',
     alt: 'Close-up of a guitarist playing under coloured stage lights',
+    noZoom: true,
   },
   {
     url: 'https://i.postimg.cc/qvx54xbH/Whats-App-Image-2026-12-01-at-11-24-43-PM.jpg',
@@ -921,8 +923,14 @@ export function App() {
               key={HERO_IMAGES[heroIndex].url}
               src={HERO_IMAGES[heroIndex].url}
               alt={HERO_IMAGES[heroIndex].alt}
-              initial={{ opacity: 0, scale: 1.08 }}
-              animate={{ opacity: 1, scale: 1.03 }}
+              initial={{
+                opacity: 0,
+                scale: HERO_IMAGES[heroIndex].noZoom ? 1 : 1.08,
+              }}
+              animate={{
+                opacity: 1,
+                scale: HERO_IMAGES[heroIndex].noZoom ? 1 : 1.03,
+              }}
               exit={{ opacity: 0 }}
               transition={{
                 opacity: { duration: 1.2, ease: 'easeInOut' },
