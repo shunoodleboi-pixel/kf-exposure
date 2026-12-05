@@ -2,15 +2,24 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
 import * as Accordion from '@radix-ui/react-accordion';
 import { motion, AnimatePresence } from 'framer-motion';
+import { AboutCollage, Lightbox, buildWorkItems, type WorkItem } from './work';
+import {
+  BookingModal,
+  BOOKING_SHOOT_TYPES,
+  WHATSAPP_DISPLAY,
+  whatsappLink,
+} from './BookingModal';
 import {
   Instagram,
   ChevronDown,
   X,
   ArrowUpRight,
-  Images,
+  CalendarCheck,
+  MessageCircle,
   Star,
   Send,
   CheckCircle2,
+  Menu,
 } from 'lucide-react';
 
 // ============================================================================
@@ -35,15 +44,16 @@ interface ReviewItem {
   createdAtMs: number;
 }
 
-interface GalleryMediaItem {
+export interface GalleryMediaItem {
   url: string;
   caption: string;
   aspect: string;
   orientation: 'landscape' | 'vertical';
   type?: 'image' | 'video';
+  poster?: string; // still shown before a video loads
 }
 
-interface ServiceItem {
+export interface ServiceItem {
   id: string;
   category: string;
   title: string;
@@ -68,13 +78,59 @@ interface FaqItem {
 }
 
 const INSTAGRAM_URL = 'https://instagram.com/kf.exposure';
-const HERO_IMAGE =
-  'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=2000&q=85';
+// Homepage hero slideshow — swap these for any 3 of your best landscape shots.
+// Set noZoom on a photo to skip the slow zoom (keeps already-soft shots crisp).
+const HERO_IMAGES: { url: string; alt: string; noZoom?: boolean }[] = [
+  {
+    url: 'https://i.postimg.cc/cHr4GHct/softball-NJC-vs-RI-2026-brian-65.jpg',
+    alt: 'Softball field action',
+  },
+  {
+    url: '/hero-guitar.png',
+    alt: 'Close-up of a guitarist playing under coloured stage lights',
+    noZoom: true,
+  },
+  {
+    url: 'https://i.postimg.cc/qvx54xbH/Whats-App-Image-2026-12-01-at-11-24-43-PM.jpg',
+    alt: 'Automotive shoot at dusk',
+  },
+];
+const HERO_SLIDE_INTERVAL_MS = 5000;
+
+// About section blocks, shown one under another. Edit the text here;
+// add more <p> paragraphs (or a whole new block) and spacing is automatic.
+const ABOUT_BLOCKS: { id: string; heading: string; content: React.ReactNode }[] = [
+  {
+    id: 'about',
+    heading: 'About Me',
+    content: (
+      <p>
+        Hey, I&apos;m Brian Tay, former President of National Junior College Production Society, with over 100 hours of school photo and video coverage. From fast-paced sports to slow musical events, I aim to take my learnt skills from school to the real world — capturing moments as they happen, for others, as I have for my school.
+      </p>
+    ),
+  },
+  {
+    id: 'why',
+    heading: 'Why Work With Me',
+    content: (
+      <p>
+        I have strong experience in photo and video editing, including DaVinci Resolve and Adobe Premiere Pro. With professional equipment to get the best result, I can ensure fast and reliable turnarounds, whilst being flexible around your schedule.
+      </p>
+    ),
+  },
+];
+
+const NAV_LINKS = [
+  { href: '#about', label: 'About' },
+  { href: '#services', label: 'What I Do' },
+  { href: '#reviews', label: 'Reviews' },
+  { href: '#faq', label: 'FAQ' },
+];
 
 const ALL_SERVICES_DATA: ServiceItem[] = [
   {
     "id": "sports",
-    "category": "Photo & Video",
+    "category": "Photography",
     "title": "Sports",
     "tagline": "High-shutter action coverage for track meets, court games, school tournaments, and endurance events.",
     "image": "https://i.postimg.cc/x13dKBCJ/IMG-7303.avif",
@@ -82,8 +138,7 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
     "overview": "High-shutter action coverage for track meets, court games, school tournaments, and endurance events.",
     "whatToExpect": [
       "Personalised action & candid photos of you",
-      "Team photos & group photoshoots",
-      "Highlight video reels of key plays and moments"
+      "Team photos & group photoshoots"
     ],
     "rates": [
       "Lead photo: $40/hr",
@@ -127,6 +182,47 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
         "caption": "Softball · Field Action",
         "aspect": "Landscape · Uncropped",
         "orientation": "landscape"
+      }
+    ]
+  },
+  {
+    "id": "videography",
+    "category": "Video",
+    "title": "Videography",
+    "tagline": "Event coverage, highlight videos and short-form content — filmed and edited in-house.",
+    "image": "/work/ndp-parade.jpg",
+    "imageAlt": "Parade formations on a school field, filmed from the stands",
+    "overview": "Event coverage, highlight videos and short-form content — filmed and edited in-house.",
+    "whatToExpect": [
+      "Event coverage and highlight videos",
+      "Vertical 9:16 reels and short-form content for Instagram and TikTok",
+      "Edited in DaVinci Resolve or Premiere Pro, with colour grading and audio sync",
+      "Up to 3 revision drafts included for video edits"
+    ],
+    "rates": [
+      "Lead shooting: $50/hr",
+      "Assisting: $30/hr",
+      "Editing: $50–100 per video (based on complexity)",
+      "Heavier edits: custom quote"
+    ],
+    "timings": "Hourly shoot sessions · 5–10 days delivery depending on length",
+    "deliverables": "Edited videos in landscape or vertical formats, ready to post.",
+    "sampleImages": [
+      {
+        "url": "/work/ndp-parade.mp4",
+        "poster": "/work/ndp-parade-poster.jpg",
+        "caption": "Videography · Parade formations",
+        "aspect": "Landscape · 16:9",
+        "orientation": "landscape",
+        "type": "video"
+      },
+      {
+        "url": "/work/box-packing.mp4",
+        "poster": "/work/box-packing-poster.jpg",
+        "caption": "Videography · Packing a gift box, overhead",
+        "aspect": "Landscape · 16:9",
+        "orientation": "landscape",
+        "type": "video"
       }
     ]
   },
@@ -341,6 +437,8 @@ const SERVICES_DATA: ServiceItem[] = ALL_SERVICES_DATA.filter(
   (service) => !service.hidden
 );
 
+const WORK_ITEMS: WorkItem[] = buildWorkItems(SERVICES_DATA);
+
 const FAQ_DATA: FaqItem[] = [
   {
     "id": "faq-1",
@@ -392,13 +490,26 @@ const FAQ_DATA: FaqItem[] = [
 
 export function App() {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [heroIndex, setHeroIndex] = useState(0);
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
   const [expandedCardSlot, setExpandedCardSlot] = useState<'left' | 'right'>(
     'left'
   );
   const [carouselViewportWidth, setCarouselViewportWidth] = useState<number>(0);
-  const [galleryModalService, setGalleryModalService] =
-    useState<ServiceItem | null>(null);
+  // Full-screen photo viewer: which photos it browses, and which one is showing.
+  const [lightboxItems, setLightboxItems] = useState<WorkItem[]>(WORK_ITEMS);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const closeLightbox = useCallback(() => setLightboxIndex(null), []);
+
+  // Booking form popup
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [bookingPreset, setBookingPreset] = useState<string | undefined>();
+  const openBooking = (shootType?: string) => {
+    setBookingPreset(shootType);
+    setIsBookingOpen(true);
+  };
+  const closeBooking = useCallback(() => setIsBookingOpen(false), []);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
 
   // Interactive Reviews State
@@ -596,6 +707,44 @@ export function App() {
     }
   };
 
+  // Hero slideshow: advance every few seconds, unless the visitor prefers reduced motion.
+  useEffect(() => {
+    if (HERO_IMAGES.length < 2) return;
+    const reduceMotion = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    if (reduceMotion) return;
+    const timer = window.setTimeout(() => {
+      setHeroIndex((i) => (i + 1) % HERO_IMAGES.length);
+    }, HERO_SLIDE_INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [heroIndex]);
+
+  // Preload the remaining hero photos so each fade is smooth.
+  useEffect(() => {
+    HERO_IMAGES.slice(1).forEach(({ url }) => {
+      const img = new Image();
+      img.src = url;
+    });
+  }, []);
+
+  // Close the mobile menu with Escape, or when the screen grows to desktop size.
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 640) setIsMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [isMobileMenuOpen]);
+
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 36);
@@ -639,20 +788,6 @@ export function App() {
       emblaApi.off('reInit', onSelect);
     };
   }, [emblaApi, onSelect]);
-
-  useEffect(() => {
-    if (!galleryModalService) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setGalleryModalService(null);
-    };
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [galleryModalService]);
 
   const handleCardPointerDown = (e: React.PointerEvent) => {
     pointerStartRef.current = { x: e.clientX, y: e.clientY };
@@ -712,8 +847,6 @@ export function App() {
   return (
     <div className="min-h-screen bg-[#111111] text-[#F8F8F8] font-sans antialiased selection:bg-[#F8F8F8] selection:text-[#111111]">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
-
         :root {
           --font-heading: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
           --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -760,7 +893,7 @@ export function App() {
 
       <header
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-          isScrolled
+          isScrolled || isMobileMenuOpen
             ? 'bg-[#111111]/90 backdrop-blur-md border-b border-white/10 py-3.5'
             : 'bg-transparent py-5'
         }`}
@@ -768,35 +901,30 @@ export function App() {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-between">
           <a
             href="#top"
+            onClick={() => setIsMobileMenuOpen(false)}
             className="font-heading text-base sm:text-lg font-bold tracking-[0.06em] text-[#F8F8F8] hover:opacity-80 transition-opacity"
           >
             kf.exposure
           </a>
 
-          <nav className="flex items-center gap-6 sm:gap-8">
+          <nav aria-label="Main" className="flex items-center gap-3 sm:gap-8">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="hidden sm:inline-block text-xs uppercase tracking-[0.16em] text-white/75 hover:text-white transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
             <a
-              href="#about"
-              className="hidden sm:inline-block text-xs uppercase tracking-[0.16em] text-white/75 hover:text-white transition-colors"
+              href={whatsappLink("Hi kf.exposure! I'd like to ask about a shoot.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`WhatsApp ${WHATSAPP_DISPLAY}`}
+              className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#F8F8F8] border border-white/25 px-3.5 py-2 hover:bg-white hover:text-[#111111] transition-colors"
             >
-              About
-            </a>
-            <a
-              href="#services"
-              className="hidden sm:inline-block text-xs uppercase tracking-[0.16em] text-white/75 hover:text-white transition-colors"
-            >
-              What I Do
-            </a>
-            <a
-              href="#reviews"
-              className="hidden sm:inline-block text-xs uppercase tracking-[0.16em] text-white/75 hover:text-white transition-colors"
-            >
-              Reviews
-            </a>
-            <a
-              href="#faq"
-              className="hidden sm:inline-block text-xs uppercase tracking-[0.16em] text-white/75 hover:text-white transition-colors"
-            >
-              FAQ
+              <MessageCircle className="w-3.5 h-3.5" />
             </a>
             <a
               href={INSTAGRAM_URL}
@@ -808,20 +936,89 @@ export function App() {
               <Instagram className="w-3.5 h-3.5" />
               <span className="hidden xs:inline">Instagram</span>
             </a>
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen((open) => !open)}
+              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-menu"
+              className="sm:hidden inline-flex items-center justify-center w-9 h-9 border border-white/25 text-[#F8F8F8] hover:bg-white hover:text-[#111111] transition-colors"
+            >
+              {isMobileMenuOpen ? (
+                <X className="w-4 h-4" />
+              ) : (
+                <Menu className="w-4 h-4" />
+              )}
+            </button>
           </nav>
         </div>
+
+        <AnimatePresence>
+          {isMobileMenuOpen ? (
+            <motion.nav
+              id="mobile-menu"
+              aria-label="Mobile"
+              key="mobile-menu"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              className="sm:hidden overflow-hidden"
+            >
+              <ul className="px-5 pt-3 pb-2 flex flex-col">
+                {NAV_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <a
+                      href={link.href}
+                      onClick={(e) => {
+                        // Close the menu first, then scroll — closing it mid-scroll cancels the scroll.
+                        e.preventDefault();
+                        setIsMobileMenuOpen(false);
+                        window.setTimeout(() => {
+                          document
+                            .querySelector(link.href)
+                            ?.scrollIntoView({ behavior: 'smooth' });
+                          window.history.replaceState(null, '', link.href);
+                        }, 240);
+                      }}
+                      className="block py-3 border-b border-white/10 text-sm uppercase tracking-[0.16em] text-white/85 hover:text-white transition-colors"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </motion.nav>
+          ) : null}
+        </AnimatePresence>
       </header>
 
       <section
         id="top"
         className="relative h-screen min-h-[580px] w-full flex flex-col items-center justify-center overflow-hidden"
       >
-        <div className="absolute inset-0">
-          <img
-            src={HERO_IMAGE}
-            alt="Camera lens in low-key editorial lighting"
-            className="w-full h-full object-cover object-center scale-105"
-          />
+        <div className="absolute inset-0 bg-[#111111]">
+          <AnimatePresence initial={false}>
+            <motion.img
+              key={HERO_IMAGES[heroIndex].url}
+              src={HERO_IMAGES[heroIndex].url}
+              alt={HERO_IMAGES[heroIndex].alt}
+              initial={{
+                opacity: 0,
+                scale: HERO_IMAGES[heroIndex].noZoom ? 1 : 1.08,
+              }}
+              animate={{
+                opacity: 1,
+                scale: HERO_IMAGES[heroIndex].noZoom ? 1 : 1.03,
+              }}
+              exit={{ opacity: 0 }}
+              transition={{
+                opacity: { duration: 1.2, ease: 'easeInOut' },
+                scale: { duration: HERO_SLIDE_INTERVAL_MS / 1000 + 1.2, ease: 'linear' },
+              }}
+              className="absolute inset-0 w-full h-full object-cover object-center"
+            />
+          </AnimatePresence>
           <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/60 to-[#111111]" />
         </div>
 
@@ -834,19 +1031,55 @@ export function App() {
             PHOTO · VIDEO
           </h1>
 
-          <div className="mt-8 sm:mt-10">
+          <div className="mt-8 sm:mt-10 w-full max-w-xs sm:max-w-sm flex flex-col items-stretch gap-3">
             <a
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 bg-white text-[#111111] px-7 py-3.5 text-xs sm:text-sm font-medium uppercase tracking-[0.16em] hover:bg-white/90 transition-colors"
+              className="inline-flex items-center justify-center gap-2.5 bg-white text-[#111111] px-7 py-3.5 text-xs sm:text-sm font-medium uppercase tracking-[0.16em] hover:bg-white/90 transition-colors"
             >
               <Instagram className="w-4 h-4" />
               <span>Contact Me</span>
               <ArrowUpRight className="w-4 h-4" />
             </a>
+            <button
+              type="button"
+              onClick={() => openBooking()}
+              className="inline-flex items-center justify-center gap-2.5 border border-white/70 bg-black/30 backdrop-blur-sm text-white px-7 py-3.5 text-xs sm:text-sm font-medium uppercase tracking-[0.16em] hover:bg-white hover:text-[#111111] transition-colors"
+            >
+              <CalendarCheck className="w-4 h-4" />
+              <span>Book a Shoot</span>
+            </button>
+            <a
+              href={whatsappLink("Hi kf.exposure! I'd like to ask about a shoot.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 inline-flex items-center justify-center gap-2 text-[11px] sm:text-xs uppercase tracking-[0.16em] text-white/70 hover:text-white transition-colors"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>or WhatsApp {WHATSAPP_DISPLAY}</span>
+            </a>
           </div>
         </div>
+
+        {HERO_IMAGES.length > 1 ? (
+          <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
+            {HERO_IMAGES.map((img, idx) => (
+              <button
+                key={img.url}
+                type="button"
+                aria-label={`Show photo ${idx + 1} of ${HERO_IMAGES.length}`}
+                aria-current={heroIndex === idx}
+                onClick={() => setHeroIndex(idx)}
+                className={`h-1 transition-all duration-500 ${
+                  heroIndex === idx
+                    ? 'w-7 bg-white'
+                    : 'w-2.5 bg-white/35 hover:bg-white/60'
+                }`}
+              />
+            ))}
+          </div>
+        ) : null}
 
         <a
           href="#about"
@@ -862,23 +1095,38 @@ export function App() {
         className="bg-[#F8F8F8] text-[#111111] py-14 sm:py-20 border-b border-black/10"
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <div className="lg:col-span-4">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-10 lg:gap-14 items-center">
+            <div className="md:col-span-5">
               <p className="text-[11px] uppercase tracking-[0.22em] text-black/50 mb-2">
                 01 / About
               </p>
-              <h2 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-[0.04em]">
-                About Me
-              </h2>
+
+              <div className="space-y-10 sm:space-y-12">
+                {ABOUT_BLOCKS.map((block, idx) => (
+                  <div
+                    key={block.id}
+                    className={idx > 0 ? 'pt-10 sm:pt-12 border-t border-black/10' : ''}
+                  >
+                    <h2 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-[0.04em]">
+                      {block.heading}
+                    </h2>
+                    <div className="mt-5 sm:mt-6 max-w-[34rem] space-y-5 font-heading font-normal text-base/[1.8] sm:text-[17px]/[1.8] lg:text-lg/[1.8] tracking-[0.005em] text-black/75">
+                      {block.content}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="lg:col-span-8 space-y-4 text-base sm:text-lg leading-relaxed text-[#222222] font-light">
-              <p>
-                Hey, I&apos;m <span className="font-medium text-[#111111]">kf.exposure</span> — a Singapore-based photographer and videographer focused on clean framing, natural colour, and capturing real energy as it unfolds.
-              </p>
-              <p className="text-sm sm:text-base text-black/70">
-                From high-shutter court and track sports to golden-hour portraits, private celebrations, and dusk automotive shoots, every session is tailored around clear direction and fast, reliable delivery.
-              </p>
+            {/* The collage stretches to match the text, never shorter than the minimum height. */}
+            <div className="md:col-span-7 relative md:self-stretch md:min-h-[620px] lg:min-h-[680px]">
+              <AboutCollage
+                items={WORK_ITEMS}
+                onOpen={(items, index) => {
+                  setLightboxItems(items);
+                  setLightboxIndex(index);
+                }}
+              />
             </div>
           </div>
         </div>
@@ -886,7 +1134,7 @@ export function App() {
 
       <section
         id="services"
-        className="bg-[#111111] text-[#F8F8F8] py-14 sm:py-20 overflow-hidden"
+        className="bg-[#111111] text-[#F8F8F8] py-14 sm:py-20 overflow-hidden border-t border-white/10"
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
@@ -910,7 +1158,7 @@ export function App() {
                 className="flex"
                 style={{ gap: `${cardGapPx}px` }}
               >
-                {SERVICES_DATA.map((service) => (
+                {SERVICES_DATA.map((service, serviceIdx) => (
                   <article
                     key={service.id}
                     ref={(el) => {
@@ -918,6 +1166,16 @@ export function App() {
                     }}
                     onPointerDown={handleCardPointerDown}
                     onClick={(e) => handleCardClick(e, service.id)}
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={expandedCardId === service.id}
+                    aria-label={`${service.title}: show rates and details`}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggleCardExpansion(service.id);
+                      }
+                    }}
                     style={{
                       width: `${collapsedCardWidthPx}px`,
                       minWidth: `${collapsedCardWidthPx}px`,
@@ -929,6 +1187,8 @@ export function App() {
                     <img
                       src={service.image}
                       alt={service.imageAlt}
+                      loading={serviceIdx < 2 ? 'eager' : 'lazy'}
+                      decoding="async"
                       className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/20" />
@@ -1039,7 +1299,7 @@ export function App() {
                             : `${expandedCardWidthPx}px`,
                           height: `${cardHeightPx}px`,
                         }}
-                        className="p-6 sm:p-8 flex flex-col justify-between"
+                        className="p-6 sm:p-8 flex flex-col justify-between gap-5 overflow-y-auto overscroll-contain"
                       >
                         <div className="space-y-4">
                           <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-3.5">
@@ -1110,28 +1370,22 @@ export function App() {
                         </div>
 
                         <div className="pt-4 border-t border-white/10 flex flex-wrap items-center gap-3">
-                          <a
-                            href={INSTAGRAM_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-2 bg-white text-[#111111] px-4 py-2.5 text-xs font-medium uppercase tracking-[0.14em] hover:bg-white/90 transition-colors"
-                          >
-                            <Instagram className="w-3.5 h-3.5" />
-                            <span>Book via DM</span>
-                          </a>
-
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              setGalleryModalService(expandedService);
+                              openBooking(
+                                BOOKING_SHOOT_TYPES.includes(expandedService.title)
+                                  ? expandedService.title
+                                  : undefined
+                              );
                             }}
-                            className="inline-flex items-center gap-2 border border-white/25 text-white px-4 py-2.5 text-xs uppercase tracking-[0.14em] hover:bg-white hover:text-[#111111] transition-colors"
+                            className="inline-flex items-center gap-2 bg-white text-[#111111] px-4 py-2.5 text-xs font-medium uppercase tracking-[0.14em] hover:bg-white/90 transition-colors"
                           >
-                            <Images className="w-3.5 h-3.5" />
-                            <span>Past Work</span>
+                            <CalendarCheck className="w-3.5 h-3.5" />
+                            <span>Book Now</span>
                           </button>
+
                         </div>
                       </motion.div>
                     </motion.div>
@@ -1229,10 +1483,14 @@ export function App() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-[10px] uppercase tracking-[0.16em] text-black/55 mb-1.5">
+                      <label
+                        htmlFor="review-name"
+                        className="block text-[10px] uppercase tracking-[0.16em] text-black/55 mb-1.5"
+                      >
                         Your Name
                       </label>
                       <input
+                        id="review-name"
                         type="text"
                         required
                         maxLength={60}
@@ -1244,15 +1502,20 @@ export function App() {
                     </div>
 
                     <div>
-                      <label className="block text-[10px] uppercase tracking-[0.16em] text-black/55 mb-1.5">
+                      <label
+                        htmlFor="review-service"
+                        className="block text-[10px] uppercase tracking-[0.16em] text-black/55 mb-1.5"
+                      >
                         Shoot Type
                       </label>
                       <select
+                        id="review-service"
                         value={reviewService}
                         onChange={(e) => setReviewService(e.target.value)}
                         className="w-full border border-black/20 bg-[#F8F8F8] px-3.5 py-2.5 text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
                       >
                         <option value="Sports">Sports</option>
+                        <option value="Videography">Videography</option>
                         <option value="Portraits">Portraits</option>
                         <option value="Events">Events</option>
                         <option value="Automotive">Automotive</option>
@@ -1260,10 +1523,17 @@ export function App() {
                     </div>
 
                     <div>
-                      <label className="block text-[10px] uppercase tracking-[0.16em] text-black/55 mb-1.5">
+                      <p
+                        id="review-rating-label"
+                        className="block text-[10px] uppercase tracking-[0.16em] text-black/55 mb-1.5"
+                      >
                         Rating
-                      </label>
-                      <div className="flex items-center gap-1.5 h-[42px]">
+                      </p>
+                      <div
+                        role="group"
+                        aria-labelledby="review-rating-label"
+                        className="flex items-center gap-1.5 h-[42px]"
+                      >
                         {[1, 2, 3, 4, 5].map((starValue) => {
                           const active =
                             (hoverRating ?? reviewRating) >= starValue;
@@ -1272,6 +1542,7 @@ export function App() {
                               key={starValue}
                               type="button"
                               aria-label={`Rate ${starValue} out of 5 stars`}
+                              aria-pressed={reviewRating === starValue}
                               onMouseEnter={() => setHoverRating(starValue)}
                               onMouseLeave={() => setHoverRating(null)}
                               onClick={() => setReviewRating(starValue)}
@@ -1292,10 +1563,14 @@ export function App() {
                   </div>
 
                   <div>
-                    <label className="block text-[10px] uppercase tracking-[0.16em] text-black/55 mb-1.5">
+                    <label
+                      htmlFor="review-comment"
+                      className="block text-[10px] uppercase tracking-[0.16em] text-black/55 mb-1.5"
+                    >
                       Your Review
                     </label>
                     <textarea
+                      id="review-comment"
                       required
                       rows={3}
                       maxLength={500}
@@ -1449,7 +1724,24 @@ export function App() {
                         <p>
                           {faq.hasInstagramLink ? (
                             <>
-                              DM on Instagram{' '}
+                              Tap{' '}
+                              <button
+                                type="button"
+                                onClick={() => openBooking()}
+                                className="font-medium text-[#111111] underline underline-offset-4 hover:opacity-75"
+                              >
+                                Book a Shoot
+                              </button>{' '}
+                              to send your details, message me on WhatsApp at{' '}
+                              <a
+                                href={whatsappLink()}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-medium text-[#111111] underline underline-offset-4 hover:opacity-75"
+                              >
+                                {WHATSAPP_DISPLAY}
+                              </a>
+                              , or DM on Instagram{' '}
                               <a
                                 href={INSTAGRAM_URL}
                                 target="_blank"
@@ -1486,18 +1778,34 @@ export function App() {
             Let&apos;s start creating.
           </h2>
           <p className="mt-4 max-w-xl mx-auto text-sm sm:text-base text-white/65 leading-relaxed">
-            Have a shoot date, match, or idea in mind? Send a message on Instagram with your details and let&apos;s lock it in.
+            Have a shoot date, match, or idea in mind? Send your details through the booking form, WhatsApp, or Instagram and let&apos;s lock it in.
           </p>
-          <div className="mt-8">
+          <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-xs sm:max-w-none mx-auto">
+            <button
+              type="button"
+              onClick={() => openBooking()}
+              className="inline-flex items-center justify-center gap-2.5 bg-white text-[#111111] px-7 py-3.5 text-xs sm:text-sm font-medium uppercase tracking-[0.16em] hover:bg-white/90 transition-colors"
+            >
+              <CalendarCheck className="w-4 h-4" />
+              <span>Book a Shoot</span>
+            </button>
+            <a
+              href={whatsappLink("Hi kf.exposure! I'd like to ask about a shoot.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2.5 border border-white/30 text-white px-7 py-3.5 text-xs sm:text-sm font-medium uppercase tracking-[0.16em] hover:bg-white hover:text-[#111111] transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>WhatsApp</span>
+            </a>
             <a
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 bg-white text-[#111111] px-7 py-3.5 text-xs sm:text-sm font-medium uppercase tracking-[0.16em] hover:bg-white/90 transition-colors"
+              className="inline-flex items-center justify-center gap-2.5 border border-white/30 text-white px-7 py-3.5 text-xs sm:text-sm font-medium uppercase tracking-[0.16em] hover:bg-white hover:text-[#111111] transition-colors"
             >
               <Instagram className="w-4 h-4" />
-              <span>DM @kf.exposure</span>
-              <ArrowUpRight className="w-4 h-4" />
+              <span>@kf.exposure</span>
             </a>
           </div>
         </div>
@@ -1511,96 +1819,19 @@ export function App() {
         </div>
       </footer>
 
-      <AnimatePresence>
-        {galleryModalService ? (
-          <motion.div
-            key="past-work-modal"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            onClick={() => setGalleryModalService(null)}
-            className="fixed inset-0 z-50 h-screen w-screen overflow-y-auto overflow-x-hidden overscroll-contain bg-black/90 backdrop-blur-sm"
-          >
-            <div className="min-h-full flex items-start justify-center p-4 sm:p-6 lg:p-10">
-              <motion.div
-                initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 12, scale: 0.98 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                onClick={(e) => e.stopPropagation()}
-                className="pointer-events-auto relative w-full max-w-5xl my-2 sm:my-4 bg-[#141414] text-white border border-white/15 shadow-2xl"
-              >
-                <div className="sticky top-0 z-20 bg-[#141414]/95 backdrop-blur-md border-b border-white/10 px-5 sm:px-8 py-4 sm:py-5 flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-white/50">
-                      Selected Work · {galleryModalService.category} · Scroll to
-                      explore
-                    </p>
-                    <h3 className="font-heading text-xl sm:text-2xl font-bold uppercase tracking-[0.06em] text-white">
-                      {galleryModalService.title} Past Work
-                    </h3>
-                  </div>
+      <Lightbox
+        items={lightboxItems}
+        index={lightboxIndex}
+        onIndexChange={setLightboxIndex}
+        onClose={closeLightbox}
+      />
 
-                  <button
-                    type="button"
-                    onClick={() => setGalleryModalService(null)}
-                    aria-label="Close past work preview"
-                    className="p-2.5 border border-white/20 text-white hover:bg-white hover:text-[#111111] transition-colors"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
+      <BookingModal
+        open={isBookingOpen}
+        presetShootType={bookingPreset}
+        onClose={closeBooking}
+      />
 
-                <div className="p-5 sm:p-8">
-                  {galleryModalService.sampleImages.length === 0 ? (
-                    <div className="py-16 sm:py-24 text-center">
-                      <p className="text-xs sm:text-sm uppercase tracking-[0.2em] text-white/45">
-                        Coming soon
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="columns-1 md:columns-2 gap-6 sm:gap-8 space-y-6 sm:space-y-8">
-                      {galleryModalService.sampleImages
-                        .slice(0, 6)
-                        .map((sample, sIdx) => {
-                          const isVideo = sample.type === 'video';
-
-                          return (
-                            <figure
-                              key={sIdx}
-                              className="break-inside-avoid group border border-white/10 bg-[#181818] overflow-hidden flex flex-col"
-                            >
-                              <div className="overflow-hidden bg-[#0E0E0E] relative w-full">
-                                {isVideo ? (
-                                  <video
-                                    src={sample.url}
-                                    controls
-                                    playsInline
-                                    muted
-                                    loop
-                                    preload="metadata"
-                                    className="w-full h-auto block"
-                                  />
-                                ) : (
-                                  <img
-                                    src={sample.url}
-                                    alt={sample.caption}
-                                    className="w-full h-auto block"
-                                  />
-                                )}
-                              </div>
-                            </figure>
-                          );
-                        })}
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-            </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
     </div>
   );
 }
