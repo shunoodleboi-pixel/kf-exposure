@@ -10,6 +10,7 @@ export const whatsappLink = (text?: string) =>
 
 export const BOOKING_SHOOT_TYPES = [
   'Sports',
+  'Videography',
   'Portraits',
   'Events',
   'Automotive',

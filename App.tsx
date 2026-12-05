@@ -186,6 +186,28 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
     ]
   },
   {
+    "id": "videography",
+    "category": "Video",
+    "title": "Videography",
+    "tagline": "Event coverage, highlight videos and short-form content — filmed and edited in-house.",
+    "image": "https://i.postimg.cc/6QzL1HH9/IMG-3161.jpg",
+    "imageAlt": "Event videography coverage",
+    "overview": "Event coverage, highlight videos and short-form content — filmed and edited in-house.",
+    "whatToExpect": [
+      "Event coverage and highlight videos, filmed handheld or on gimbal",
+      "Vertical 9:16 reels and short-form content for Instagram and TikTok",
+      "Edited in DaVinci Resolve or Premiere Pro, with colour grading and audio sync",
+      "Up to 3 revision drafts included for video edits"
+    ],
+    "rates": [
+      "Video shoot: $70/hr",
+      "Editing: $50–100 per video (based on complexity)"
+    ],
+    "timings": "Hourly shoot sessions · 5–10 days delivery depending on length",
+    "deliverables": "Edited videos in landscape or vertical formats, ready to post.",
+    "sampleImages": []
+  },
+  {
     "id": "portraits",
     "category": "Photography",
     "title": "Portraits",
@@ -1491,6 +1513,7 @@ export function App() {
                         className="w-full border border-black/20 bg-[#F8F8F8] px-3.5 py-2.5 text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
                       >
                         <option value="Sports">Sports</option>
+                        <option value="Videography">Videography</option>
                         <option value="Portraits">Portraits</option>
                         <option value="Events">Events</option>
                         <option value="Automotive">Automotive</option>
