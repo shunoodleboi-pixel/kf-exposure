@@ -155,6 +155,9 @@ export function AboutCollage({ items, onOpen }: CollageProps) {
   // Which filter's equaliser layout turned out too tall to fit (it then scrolls instead).
   const [overflowFor, setOverflowFor] = useState<string | null>(null);
   const eqOverflow = overflowFor === filter;
+  // Same idea on phones, measured separately because the phone collage is smaller.
+  const [phoneOverflowFor, setPhoneOverflowFor] = useState<string | null>(null);
+  const eqPhoneOverflow = phoneOverflowFor === filter;
 
   // Filter buttons: "All" plus one per type of work, in the order they first appear.
   const categories = useMemo(() => {
@@ -190,7 +193,7 @@ export function AboutCollage({ items, onOpen }: CollageProps) {
   // "equaliser" layout instead: staggered columns that end at different heights.
   const smallSet = shown.length > 0 && shown.length < MIN_TILES;
   const useEqDesktop = smallSet && !eqOverflow;
-  const useEqMobile = shown.length > 0 && shown.length < 12;
+  const useEqMobile = smallSet && !eqPhoneOverflow;
   const eqCols = Math.min(3, shown.length);
   const eqColumns = Array.from({ length: eqCols }, (_, c) =>
     shown.map((item, i) => ({ item, i })).filter(({ i }) => i % eqCols === c)
@@ -320,9 +323,14 @@ export function AboutCollage({ items, onOpen }: CollageProps) {
 
           {/* ---------- Phones ---------- */}
           {useEqMobile ? (
-            <div className="md:hidden grid grid-cols-2 gap-2.5">
+            // Fixed height = same as the sliding rows, so photos that don't fit switch to sliding.
+            <EqFit
+              onTooTall={() => setPhoneOverflowFor(filter)}
+              className="md:hidden grid gap-2.5 h-[330px] overflow-hidden"
+              style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}
+            >
               {eqMobileColumns.map((col, c) => (
-                <div key={c} className={c === 1 ? 'pt-10' : ''}>
+                <div key={c} data-eq-col className={c === 1 ? 'pt-10' : ''}>
                   <div
                     className="collage-eq"
                     style={{ animationDelay: `${c * -1.5}s`, animationDuration: `${5 + c}s` }}
@@ -347,7 +355,7 @@ export function AboutCollage({ items, onOpen }: CollageProps) {
                   </div>
                 </div>
               ))}
-            </div>
+            </EqFit>
           ) : (
             <div className="md:hidden -mx-5 space-y-2.5 overflow-hidden collage-mask-x">
               {rows.map((row, r) => (
