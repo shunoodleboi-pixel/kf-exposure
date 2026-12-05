@@ -2,13 +2,21 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
 import * as Accordion from '@radix-ui/react-accordion';
 import { motion, AnimatePresence } from 'framer-motion';
-import { WorkSection } from './WorkSection';
+import { AboutCollage, Lightbox, buildWorkItems, type WorkItem } from './work';
+import {
+  BookingModal,
+  BOOKING_SHOOT_TYPES,
+  WHATSAPP_DISPLAY,
+  whatsappLink,
+} from './BookingModal';
 import {
   Instagram,
   ChevronDown,
   X,
   ArrowUpRight,
-  ArrowUp,
+  Images,
+  CalendarCheck,
+  MessageCircle,
   Star,
   Send,
   CheckCircle2,
@@ -91,7 +99,6 @@ const HERO_SLIDE_INTERVAL_MS = 5000;
 
 const NAV_LINKS = [
   { href: '#about', label: 'About' },
-  { href: '#work', label: 'Work' },
   { href: '#services', label: 'What I Do' },
   { href: '#reviews', label: 'Reviews' },
   { href: '#faq', label: 'FAQ' },
@@ -367,6 +374,8 @@ const SERVICES_DATA: ServiceItem[] = ALL_SERVICES_DATA.filter(
   (service) => !service.hidden
 );
 
+const WORK_ITEMS: WorkItem[] = buildWorkItems(SERVICES_DATA);
+
 const FAQ_DATA: FaqItem[] = [
   {
     "id": "faq-1",
@@ -425,7 +434,19 @@ export function App() {
     'left'
   );
   const [carouselViewportWidth, setCarouselViewportWidth] = useState<number>(0);
-  const [workFilter, setWorkFilter] = useState<string>('all');
+  // Full-screen photo viewer: which photos it browses, and which one is showing.
+  const [lightboxItems, setLightboxItems] = useState<WorkItem[]>(WORK_ITEMS);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const closeLightbox = useCallback(() => setLightboxIndex(null), []);
+
+  // Booking form popup
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [bookingPreset, setBookingPreset] = useState<string | undefined>();
+  const openBooking = (shootType?: string) => {
+    setBookingPreset(shootType);
+    setIsBookingOpen(true);
+  };
+  const closeBooking = useCallback(() => setIsBookingOpen(false), []);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
 
   // Interactive Reviews State
@@ -834,6 +855,15 @@ export function App() {
               </a>
             ))}
             <a
+              href={whatsappLink("Hi kf.exposure! I'd like to ask about a shoot.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`WhatsApp ${WHATSAPP_DISPLAY}`}
+              className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#F8F8F8] border border-white/25 px-3.5 py-2 hover:bg-white hover:text-[#111111] transition-colors"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+            </a>
+            <a
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
@@ -938,16 +968,33 @@ export function App() {
             PHOTO · VIDEO
           </h1>
 
-          <div className="mt-8 sm:mt-10">
+          <div className="mt-8 sm:mt-10 w-full max-w-xs sm:max-w-sm flex flex-col items-stretch gap-3">
             <a
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 bg-white text-[#111111] px-7 py-3.5 text-xs sm:text-sm font-medium uppercase tracking-[0.16em] hover:bg-white/90 transition-colors"
+              className="inline-flex items-center justify-center gap-2.5 bg-white text-[#111111] px-7 py-3.5 text-xs sm:text-sm font-medium uppercase tracking-[0.16em] hover:bg-white/90 transition-colors"
             >
               <Instagram className="w-4 h-4" />
               <span>Contact Me</span>
               <ArrowUpRight className="w-4 h-4" />
+            </a>
+            <button
+              type="button"
+              onClick={() => openBooking()}
+              className="inline-flex items-center justify-center gap-2.5 border border-white/70 bg-black/30 backdrop-blur-sm text-white px-7 py-3.5 text-xs sm:text-sm font-medium uppercase tracking-[0.16em] hover:bg-white hover:text-[#111111] transition-colors"
+            >
+              <CalendarCheck className="w-4 h-4" />
+              <span>Book a Shoot</span>
+            </button>
+            <a
+              href={whatsappLink("Hi kf.exposure! I'd like to ask about a shoot.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 inline-flex items-center justify-center gap-2 text-[11px] sm:text-xs uppercase tracking-[0.16em] text-white/70 hover:text-white transition-colors"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>or WhatsApp {WHATSAPP_DISPLAY}</span>
             </a>
           </div>
         </div>
@@ -985,33 +1032,51 @@ export function App() {
         className="bg-[#F8F8F8] text-[#111111] py-14 sm:py-20 border-b border-black/10"
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <div className="lg:col-span-4">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-10 lg:gap-14 items-center">
+            <div className="md:col-span-5">
               <p className="text-[11px] uppercase tracking-[0.22em] text-black/50 mb-2">
                 01 / About
               </p>
               <h2 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-[0.04em]">
                 About Me
               </h2>
+
+              <div className="mt-6 space-y-4 text-base sm:text-lg leading-relaxed text-[#222222] font-light">
+                <p>
+                  Hey, I&apos;m <span className="font-medium text-[#111111]">kf.exposure</span> — a Singapore-based photographer and videographer focused on clean framing, natural colour, and capturing real energy as it unfolds.
+                </p>
+                <p className="text-sm sm:text-base text-black/70">
+                  From high-shutter court and track sports to golden-hour portraits, private celebrations, and dusk automotive shoots, every session is tailored around clear direction and fast, reliable delivery.
+                </p>
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <button
+                  type="button"
+                  onClick={() => openBooking()}
+                  className="inline-flex items-center gap-2 bg-[#111111] text-white px-5 py-3 text-xs font-medium uppercase tracking-[0.14em] hover:bg-black/85 transition-colors"
+                >
+                  <CalendarCheck className="w-3.5 h-3.5" />
+                  <span>Book a Shoot</span>
+                </button>
+                <p className="text-[11px] uppercase tracking-[0.16em] text-black/45">
+                  {WORK_ITEMS.length} recent shots · Tap to view
+                </p>
+              </div>
             </div>
 
-            <div className="lg:col-span-8 space-y-4 text-base sm:text-lg leading-relaxed text-[#222222] font-light">
-              <p>
-                Hey, I&apos;m <span className="font-medium text-[#111111]">kf.exposure</span> — a Singapore-based photographer and videographer focused on clean framing, natural colour, and capturing real energy as it unfolds.
-              </p>
-              <p className="text-sm sm:text-base text-black/70">
-                From high-shutter court and track sports to golden-hour portraits, private celebrations, and dusk automotive shoots, every session is tailored around clear direction and fast, reliable delivery.
-              </p>
+            <div className="md:col-span-7">
+              <AboutCollage
+                items={WORK_ITEMS}
+                onOpen={(index) => {
+                  setLightboxItems(WORK_ITEMS);
+                  setLightboxIndex(index);
+                }}
+              />
             </div>
           </div>
         </div>
       </section>
-
-      <WorkSection
-        services={SERVICES_DATA}
-        filter={workFilter}
-        onFilterChange={setWorkFilter}
-      />
 
       <section
         id="services"
@@ -1021,7 +1086,7 @@ export function App() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
             <div>
               <p className="text-[11px] uppercase tracking-[0.22em] text-white/50 mb-2">
-                03 / Services &amp; Rates
+                02 / Services &amp; Rates
               </p>
               <h2 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-[0.04em] text-white">
                 What I Do
@@ -1251,34 +1316,38 @@ export function App() {
                         </div>
 
                         <div className="pt-4 border-t border-white/10 flex flex-wrap items-center gap-3">
-                          <a
-                            href={INSTAGRAM_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openBooking(
+                                BOOKING_SHOOT_TYPES.includes(expandedService.title)
+                                  ? expandedService.title
+                                  : undefined
+                              );
+                            }}
                             className="inline-flex items-center gap-2 bg-white text-[#111111] px-4 py-2.5 text-xs font-medium uppercase tracking-[0.14em] hover:bg-white/90 transition-colors"
                           >
-                            <Instagram className="w-3.5 h-3.5" />
-                            <span>Book via DM</span>
-                          </a>
+                            <CalendarCheck className="w-3.5 h-3.5" />
+                            <span>Book Now</span>
+                          </button>
 
                           {expandedService.sampleImages.length > 0 ? (
-                            <a
-                              href="#work"
+                            <button
+                              type="button"
                               onClick={(e) => {
-                                e.preventDefault();
                                 e.stopPropagation();
-                                setWorkFilter(expandedService.id);
-                                setExpandedCardId(null);
-                                document
-                                  .getElementById('work')
-                                  ?.scrollIntoView({ behavior: 'smooth' });
+                                const items = WORK_ITEMS.filter(
+                                  (w) => w.serviceId === expandedService.id
+                                );
+                                setLightboxItems(items);
+                                setLightboxIndex(0);
                               }}
                               className="inline-flex items-center gap-2 border border-white/25 text-white px-4 py-2.5 text-xs uppercase tracking-[0.14em] hover:bg-white hover:text-[#111111] transition-colors"
                             >
-                              <ArrowUp className="w-3.5 h-3.5" />
-                              <span>See {expandedService.title} Work</span>
-                            </a>
+                              <Images className="w-3.5 h-3.5" />
+                              <span>Past Work</span>
+                            </button>
                           ) : null}
                         </div>
                       </motion.div>
@@ -1330,7 +1399,7 @@ export function App() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
             <div>
               <p className="text-[11px] uppercase tracking-[0.22em] text-black/50 mb-2">
-                04 / Feedback
+                03 / Feedback
               </p>
               <h2 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-[0.04em]">
                 Reviews
@@ -1582,7 +1651,7 @@ export function App() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
             <div className="lg:col-span-4">
               <p className="text-[11px] uppercase tracking-[0.22em] text-black/50 mb-2">
-                05 / Info
+                04 / Info
               </p>
               <h2 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-[0.04em]">
                 FAQ
@@ -1617,7 +1686,24 @@ export function App() {
                         <p>
                           {faq.hasInstagramLink ? (
                             <>
-                              DM on Instagram{' '}
+                              Tap{' '}
+                              <button
+                                type="button"
+                                onClick={() => openBooking()}
+                                className="font-medium text-[#111111] underline underline-offset-4 hover:opacity-75"
+                              >
+                                Book a Shoot
+                              </button>{' '}
+                              to send your details, message me on WhatsApp at{' '}
+                              <a
+                                href={whatsappLink()}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-medium text-[#111111] underline underline-offset-4 hover:opacity-75"
+                              >
+                                {WHATSAPP_DISPLAY}
+                              </a>
+                              , or DM on Instagram{' '}
                               <a
                                 href={INSTAGRAM_URL}
                                 target="_blank"
@@ -1654,18 +1740,34 @@ export function App() {
             Let&apos;s start creating.
           </h2>
           <p className="mt-4 max-w-xl mx-auto text-sm sm:text-base text-white/65 leading-relaxed">
-            Have a shoot date, match, or idea in mind? Send a message on Instagram with your details and let&apos;s lock it in.
+            Have a shoot date, match, or idea in mind? Send your details through the booking form, WhatsApp, or Instagram and let&apos;s lock it in.
           </p>
-          <div className="mt-8">
+          <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-xs sm:max-w-none mx-auto">
+            <button
+              type="button"
+              onClick={() => openBooking()}
+              className="inline-flex items-center justify-center gap-2.5 bg-white text-[#111111] px-7 py-3.5 text-xs sm:text-sm font-medium uppercase tracking-[0.16em] hover:bg-white/90 transition-colors"
+            >
+              <CalendarCheck className="w-4 h-4" />
+              <span>Book a Shoot</span>
+            </button>
+            <a
+              href={whatsappLink("Hi kf.exposure! I'd like to ask about a shoot.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2.5 border border-white/30 text-white px-7 py-3.5 text-xs sm:text-sm font-medium uppercase tracking-[0.16em] hover:bg-white hover:text-[#111111] transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>WhatsApp</span>
+            </a>
             <a
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 bg-white text-[#111111] px-7 py-3.5 text-xs sm:text-sm font-medium uppercase tracking-[0.16em] hover:bg-white/90 transition-colors"
+              className="inline-flex items-center justify-center gap-2.5 border border-white/30 text-white px-7 py-3.5 text-xs sm:text-sm font-medium uppercase tracking-[0.16em] hover:bg-white hover:text-[#111111] transition-colors"
             >
               <Instagram className="w-4 h-4" />
-              <span>DM @kf.exposure</span>
-              <ArrowUpRight className="w-4 h-4" />
+              <span>@kf.exposure</span>
             </a>
           </div>
         </div>
@@ -1678,6 +1780,19 @@ export function App() {
           </p>
         </div>
       </footer>
+
+      <Lightbox
+        items={lightboxItems}
+        index={lightboxIndex}
+        onIndexChange={setLightboxIndex}
+        onClose={closeLightbox}
+      />
+
+      <BookingModal
+        open={isBookingOpen}
+        presetShootType={bookingPreset}
+        onClose={closeBooking}
+      />
 
     </div>
   );
