@@ -100,9 +100,9 @@ export function AboutCollage({ items, onOpen }: CollageProps) {
     items.map((item, i) => ({ item, i })).filter(({ i }) => i % columnCount === c)
   );
   const columnStyles = [
-    'collage-up [--collage-speed:55s]',
-    'collage-down [--collage-speed:70s]',
-    'collage-up [--collage-speed:62s]',
+    'collage-up [--collage-speed:110s]',
+    'collage-down [--collage-speed:140s]',
+    'collage-up [--collage-speed:124s]',
   ];
 
   // Phones: 2 horizontal rows sliding in opposite directions.
@@ -119,13 +119,14 @@ export function AboutCollage({ items, onOpen }: CollageProps) {
         {columns.map((col, c) => (
           <div key={c} className="relative overflow-hidden">
             <div className={`flex flex-col ${columnStyles[c]}`}>
-              {[false, true].map((duplicate) =>
+              {/* 4 copies (the animation moves by half = 2 copies), so even very tall collages never show a gap. */}
+              {[0, 1, 2, 3].map((copy) =>
                 col.map(({ item, i }) => (
                   <Tile
-                    key={`${duplicate ? 'd' : 'o'}-${item.url}`}
+                    key={`${copy}-${item.url}`}
                     item={item}
                     index={i}
-                    duplicate={duplicate}
+                    duplicate={copy > 0}
                     onOpen={onOpen}
                     className="w-full mb-3"
                     imgClassName="w-full h-auto block"

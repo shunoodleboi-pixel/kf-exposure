@@ -97,11 +97,11 @@ const HERO_IMAGES: { url: string; alt: string; noZoom?: boolean }[] = [
 ];
 const HERO_SLIDE_INTERVAL_MS = 5000;
 
-// About section tabs. Edit the text here; add more <p> paragraphs and spacing is automatic.
-const ABOUT_TABS: { id: string; label: string; heading: string; content: React.ReactNode }[] = [
+// About section blocks, shown one under another. Edit the text here;
+// add more <p> paragraphs (or a whole new block) and spacing is automatic.
+const ABOUT_BLOCKS: { id: string; heading: string; content: React.ReactNode }[] = [
   {
     id: 'about',
-    label: 'About Me',
     heading: 'About Me',
     content: (
       <p>
@@ -112,7 +112,6 @@ const ABOUT_TABS: { id: string; label: string; heading: string; content: React.R
   {
     // PLACEHOLDER TEXT — replace with your own.
     id: 'why',
-    label: 'Why Choose Me',
     heading: 'Why Choose Me',
     content: (
       <>
@@ -468,7 +467,6 @@ const FAQ_DATA: FaqItem[] = [
 export function App() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [aboutTab, setAboutTab] = useState<string>('about');
   const [heroIndex, setHeroIndex] = useState(0);
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
   const [expandedCardSlot, setExpandedCardSlot] = useState<'left' | 'right'>(
@@ -1075,81 +1073,30 @@ export function App() {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-10 lg:gap-14 items-center">
             <div className="md:col-span-5">
-              <p className="text-[11px] uppercase tracking-[0.22em] text-black/50 mb-4">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-black/50 mb-2">
                 01 / About
               </p>
 
-              <div
-                role="tablist"
-                aria-label="About sections"
-                className="flex items-center gap-6 border-b border-black/10 mb-6 sm:mb-8"
-              >
-                {ABOUT_TABS.map((tab) => {
-                  const active = aboutTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      id={`about-tab-${tab.id}`}
-                      aria-selected={active}
-                      aria-controls={`about-panel-${tab.id}`}
-                      tabIndex={active ? 0 : -1}
-                      onClick={() => setAboutTab(tab.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                          const i = ABOUT_TABS.findIndex((t) => t.id === aboutTab);
-                          const next =
-                            ABOUT_TABS[
-                              (i + (e.key === 'ArrowRight' ? 1 : -1) + ABOUT_TABS.length) %
-                                ABOUT_TABS.length
-                            ];
-                          setAboutTab(next.id);
-                          document.getElementById(`about-tab-${next.id}`)?.focus();
-                        }
-                      }}
-                      className={`relative pb-3 text-[11px] sm:text-xs uppercase tracking-[0.18em] transition-colors ${
-                        active ? 'text-[#111111] font-medium' : 'text-black/45 hover:text-black/75'
+              <div className="space-y-10 sm:space-y-12">
+                {ABOUT_BLOCKS.map((block, idx) => (
+                  <div
+                    key={block.id}
+                    className={idx > 0 ? 'pt-10 sm:pt-12 border-t border-black/10' : ''}
+                  >
+                    <h2
+                      className={`font-heading font-bold uppercase tracking-[0.04em] ${
+                        idx === 0
+                          ? 'text-4xl sm:text-5xl lg:text-6xl'
+                          : 'text-3xl sm:text-4xl'
                       }`}
                     >
-                      {tab.label}
-                      {active ? (
-                        <motion.span
-                          layoutId="about-tab-underline"
-                          className="absolute left-0 right-0 -bottom-px h-[2px] bg-[#111111]"
-                          transition={{ type: 'spring', stiffness: 500, damping: 40 }}
-                        />
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Both panels share one grid cell, so the section never jumps in height when switching tabs. */}
-              <div className="grid">
-                {ABOUT_TABS.map((tab) => {
-                  const active = aboutTab === tab.id;
-                  return (
-                    <motion.div
-                      key={tab.id}
-                      role="tabpanel"
-                      id={`about-panel-${tab.id}`}
-                      aria-labelledby={`about-tab-${tab.id}`}
-                      aria-hidden={!active}
-                      initial={false}
-                      animate={{ opacity: active ? 1 : 0, y: active ? 0 : 10 }}
-                      transition={{ duration: 0.35, ease: 'easeOut' }}
-                      className={`[grid-area:1/1] ${active ? '' : 'invisible pointer-events-none'}`}
-                    >
-                      <h2 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-[0.04em]">
-                        {tab.heading}
-                      </h2>
-                      <div className="mt-6 sm:mt-8 max-w-[34rem] space-y-5 font-heading font-normal text-base/[1.8] sm:text-[17px]/[1.8] lg:text-lg/[1.8] tracking-[0.005em] text-black/75">
-                        {tab.content}
-                      </div>
-                    </motion.div>
-                  );
-                })}
+                      {block.heading}
+                    </h2>
+                    <div className="mt-5 sm:mt-6 max-w-[34rem] space-y-5 font-heading font-normal text-base/[1.8] sm:text-[17px]/[1.8] lg:text-lg/[1.8] tracking-[0.005em] text-black/75">
+                      {block.content}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
