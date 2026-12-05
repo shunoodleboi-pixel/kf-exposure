@@ -207,7 +207,7 @@ export function AboutCollage({ items, onOpen }: CollageProps) {
                   index={i}
                   duplicate={false}
                   onOpen={open}
-                  className="w-full aspect-video"
+                  className={`w-full aspect-video ${shown.length > 1 ? 'md:max-h-[calc(50%-0.375rem)]' : ''}`}
                   imgClassName="w-full h-full object-cover block"
                 />
               ))}

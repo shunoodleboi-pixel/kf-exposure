@@ -215,6 +215,14 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
         "aspect": "Landscape · 16:9",
         "orientation": "landscape",
         "type": "video"
+      },
+      {
+        "url": "/work/box-packing.mp4",
+        "poster": "/work/box-packing-poster.jpg",
+        "caption": "Videography · Packing a gift box, overhead",
+        "aspect": "Landscape · 16:9",
+        "orientation": "landscape",
+        "type": "video"
       }
     ]
   },
