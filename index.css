@@ -23,15 +23,15 @@ body {
 .collage-left { animation: collage-left var(--collage-speed, 60s) linear infinite; }
 .collage-right { animation: collage-right var(--collage-speed, 60s) linear infinite; }
 
-/* Pause while someone hovers or tabs into a photo */
-.collage:hover .collage-up,
-.collage:hover .collage-down,
-.collage:hover .collage-left,
-.collage:hover .collage-right,
-.collage:focus-within .collage-up,
-.collage:focus-within .collage-down,
-.collage:focus-within .collage-left,
-.collage:focus-within .collage-right {
+/* Pause while someone hovers or tabs into a photo (not the filter buttons) */
+.collage-area:hover .collage-up,
+.collage-area:hover .collage-down,
+.collage-area:hover .collage-left,
+.collage-area:hover .collage-right,
+.collage-area:focus-within .collage-up,
+.collage-area:focus-within .collage-down,
+.collage-area:focus-within .collage-left,
+.collage-area:focus-within .collage-right {
   animation-play-state: paused;
 }
 
@@ -56,8 +56,8 @@ body {
   50% { transform: translateY(-12px); }
 }
 .collage-eq { animation: eq-bob 5s ease-in-out infinite; will-change: transform; }
-.collage:hover .collage-eq,
-.collage:focus-within .collage-eq { animation-play-state: paused; }
+.collage-area:hover .collage-eq,
+.collage-area:focus-within .collage-eq { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .collage-eq { animation: none; }
 }

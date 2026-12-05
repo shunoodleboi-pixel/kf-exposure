@@ -254,7 +254,7 @@ export function AboutCollage({ items, onOpen }: CollageProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3, ease: 'easeOut' }}
-          className="relative md:flex-1 md:min-h-0"
+          className="collage-area relative md:flex-1 md:min-h-0"
         >
           {/* ---------- Desktop / tablet ---------- */}
           {useEqDesktop ? (
