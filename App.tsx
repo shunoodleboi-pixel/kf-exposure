@@ -1056,9 +1056,20 @@ export function App() {
                   <CalendarCheck className="w-3.5 h-3.5" />
                   <span>Book a Shoot</span>
                 </button>
-                <p className="text-[11px] uppercase tracking-[0.16em] text-black/45">
-                  {WORK_ITEMS.length} recent shots · Tap to view
-                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLightboxItems(WORK_ITEMS);
+                    setLightboxIndex(0);
+                  }}
+                  className="group inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-black/55 hover:text-black transition-colors"
+                >
+                  <Images className="w-3.5 h-3.5" />
+                  <span className="underline underline-offset-4 decoration-black/25 group-hover:decoration-black">
+                    View all {WORK_ITEMS.length} shots
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </button>
               </div>
             </div>
 
