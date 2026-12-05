@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X, Play } from 'lucide-react';
 import type { ServiceItem } from './App';
@@ -42,7 +42,8 @@ export function buildWorkItems(services: ServiceItem[]): WorkItem[] {
 
 interface CollageProps {
   items: WorkItem[];
-  onOpen: (index: number) => void;
+  /** Called with the photos currently showing and which one was tapped. */
+  onOpen: (items: WorkItem[], index: number) => void;
 }
 
 function Tile({
@@ -106,12 +107,45 @@ function Tile({
 }
 
 export function AboutCollage({ items, onOpen }: CollageProps) {
+  const [filter, setFilter] = useState('all');
+
+  // Filter buttons: "All" plus one per type of work, in the order they first appear.
+  const categories = useMemo(() => {
+    const seen = new Map<string, { id: string; label: string; count: number }>();
+    items.forEach((item) => {
+      const c = seen.get(item.serviceId);
+      if (c) c.count += 1;
+      else seen.set(item.serviceId, { id: item.serviceId, label: item.serviceTitle, count: 1 });
+    });
+    return [{ id: 'all', label: 'All', count: items.length }, ...seen.values()];
+  }, [items]);
+
+  const shown = useMemo(
+    () => (filter === 'all' ? items : items.filter((i) => i.serviceId === filter)),
+    [items, filter]
+  );
+
   if (items.length === 0) return null;
+
+  const open = (index: number) => onOpen(shown, index);
+
+  // Small categories repeat their photos so the scrolling columns are always full.
+  const MIN_TILES = 18;
+  const filled: { item: WorkItem; i: number; key: string; dup: boolean }[] = [];
+  if (shown.length > 0) {
+    for (let k = 0; filled.length < Math.max(MIN_TILES, shown.length); k++) {
+      const i = k % shown.length;
+      filled.push({ item: shown[i], i, key: `${k}-${shown[i].url}`, dup: k >= shown.length });
+    }
+  }
+
+  // Only 1–2 items (e.g. Videography for now): show them large instead of scrolling.
+  const featured = shown.length > 0 && shown.length < 3;
 
   // Desktop: 3 vertical columns drifting up / down / up at different speeds.
   const columnCount = 3;
   const columns = Array.from({ length: columnCount }, (_, c) =>
-    items.map((item, i) => ({ item, i })).filter(({ i }) => i % columnCount === c)
+    filled.filter((_, n) => n % columnCount === c)
   );
   const columnStyles = [
     'collage-up [--collage-speed:110s]',
@@ -120,60 +154,116 @@ export function AboutCollage({ items, onOpen }: CollageProps) {
   ];
 
   // Phones: 2 horizontal rows sliding in opposite directions.
-  const rows = [
-    items.map((item, i) => ({ item, i })).filter(({ i }) => i % 2 === 0),
-    items.map((item, i) => ({ item, i })).filter(({ i }) => i % 2 === 1),
-  ];
+  const rows = [filled.filter((_, n) => n % 2 === 0), filled.filter((_, n) => n % 2 === 1)];
   const rowStyles = ['collage-left [--collage-speed:60s]', 'collage-right [--collage-speed:70s]'];
 
   return (
-    <div className="collage relative md:absolute md:inset-0" aria-label="Past work collage" role="region">
-      {/* Desktop / tablet */}
-      <div className="hidden md:grid grid-cols-3 gap-3 h-full overflow-hidden collage-mask-y">
-        {columns.map((col, c) => (
-          <div key={c} className="relative overflow-hidden">
-            <div className={`flex flex-col ${columnStyles[c]}`}>
-              {/* 4 copies (the animation moves by half = 2 copies), so even very tall collages never show a gap. */}
-              {[0, 1, 2, 3].map((copy) =>
-                col.map(({ item, i }) => (
-                  <Tile
-                    key={`${copy}-${item.url}`}
-                    item={item}
-                    index={i}
-                    duplicate={copy > 0}
-                    onOpen={onOpen}
-                    className="w-full mb-3"
-                    imgClassName="w-full h-auto block"
-                  />
-                ))
-              )}
-            </div>
-          </div>
-        ))}
+    <div
+      className="collage relative md:absolute md:inset-0 flex flex-col"
+      aria-label="Past work collage"
+      role="region"
+    >
+      <div
+        role="group"
+        aria-label="Show work by type"
+        className="-mx-5 px-5 md:mx-0 md:px-0 mb-4 flex gap-2 overflow-x-auto md:overflow-visible md:flex-wrap shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {categories.map((cat) => {
+          const active = filter === cat.id;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setFilter(cat.id)}
+              className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-[10px] sm:text-[11px] uppercase tracking-[0.16em] border transition-colors ${
+                active
+                  ? 'bg-[#111111] text-white border-[#111111]'
+                  : 'border-black/15 text-black/60 hover:text-black hover:border-black/40'
+              }`}
+            >
+              <span>{cat.label}</span>
+              <span className={active ? 'text-white/50' : 'text-black/30'}>{cat.count}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Phones */}
-      <div className="md:hidden -mx-5 space-y-2.5 overflow-hidden collage-mask-x">
-        {rows.map((row, r) => (
-          <div key={r} className="overflow-hidden">
-            <div className={`flex w-max ${rowStyles[r]}`}>
-              {[false, true].map((duplicate) =>
-                row.map(({ item, i }) => (
-                  <Tile
-                    key={`${duplicate ? 'd' : 'o'}-${item.url}`}
-                    item={item}
-                    index={i}
-                    duplicate={duplicate}
-                    onOpen={onOpen}
-                    className="h-40 mr-2.5"
-                    imgClassName="h-40 w-auto max-w-none block"
-                  />
-                ))
-              )}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={filter}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3, ease: 'easeOut' }}
+          className="relative md:flex-1 md:min-h-0"
+        >
+          {featured ? (
+            <div className="flex flex-col justify-center gap-3 md:h-full">
+              {shown.map((item, i) => (
+                <Tile
+                  key={item.url}
+                  item={item}
+                  index={i}
+                  duplicate={false}
+                  onOpen={open}
+                  className="w-full aspect-video"
+                  imgClassName="w-full h-full object-cover block"
+                />
+              ))}
             </div>
-          </div>
-        ))}
-      </div>
+          ) : (
+            <>
+              {/* Desktop / tablet */}
+              <div className="hidden md:grid grid-cols-3 gap-3 h-full overflow-hidden collage-mask-y">
+                {columns.map((col, c) => (
+                  <div key={c} className="relative overflow-hidden">
+                    <div className={`flex flex-col ${columnStyles[c]}`}>
+                      {/* 4 copies (the animation moves by half = 2 copies), so tall collages never show a gap. */}
+                      {[0, 1, 2, 3].map((copy) =>
+                        col.map(({ item, i, key, dup }) => (
+                          <Tile
+                            key={`${copy}-${key}`}
+                            item={item}
+                            index={i}
+                            duplicate={copy > 0 || dup}
+                            onOpen={open}
+                            className="w-full mb-3"
+                            imgClassName="w-full h-auto block"
+                          />
+                        ))
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Phones */}
+              <div className="md:hidden -mx-5 space-y-2.5 overflow-hidden collage-mask-x">
+                {rows.map((row, r) => (
+                  <div key={r} className="overflow-hidden">
+                    <div className={`flex w-max ${rowStyles[r]}`}>
+                      {[0, 1].map((copy) =>
+                        row.map(({ item, i, key, dup }) => (
+                          <Tile
+                            key={`${copy}-${key}`}
+                            item={item}
+                            index={i}
+                            duplicate={copy > 0 || dup}
+                            onOpen={open}
+                            className="h-40 mr-2.5"
+                            imgClassName="h-40 w-auto max-w-none block"
+                          />
+                        ))
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

@@ -14,7 +14,6 @@ import {
   ChevronDown,
   X,
   ArrowUpRight,
-  Images,
   CalendarCheck,
   MessageCircle,
   Star,
@@ -211,8 +210,8 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
     "sampleImages": [
       {
         "url": "/work/ndp-parade.mp4",
-        "poster": "/work/ndp-parade.jpg",
-        "caption": "Videography · Parade timelapse",
+        "poster": "/work/ndp-parade-poster.jpg",
+        "caption": "Videography · Parade formations",
         "aspect": "Landscape · 16:9",
         "orientation": "landscape",
         "type": "video"
@@ -1115,8 +1114,8 @@ export function App() {
             <div className="md:col-span-7 relative md:self-stretch md:min-h-[620px] lg:min-h-[680px]">
               <AboutCollage
                 items={WORK_ITEMS}
-                onOpen={(index) => {
-                  setLightboxItems(WORK_ITEMS);
+                onOpen={(items, index) => {
+                  setLightboxItems(items);
                   setLightboxIndex(index);
                 }}
               />
@@ -1379,23 +1378,6 @@ export function App() {
                             <span>Book Now</span>
                           </button>
 
-                          {expandedService.sampleImages.length > 0 ? (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                const items = WORK_ITEMS.filter(
-                                  (w) => w.serviceId === expandedService.id
-                                );
-                                setLightboxItems(items);
-                                setLightboxIndex(0);
-                              }}
-                              className="inline-flex items-center gap-2 border border-white/25 text-white px-4 py-2.5 text-xs uppercase tracking-[0.14em] hover:bg-white hover:text-[#111111] transition-colors"
-                            >
-                              <Images className="w-3.5 h-3.5" />
-                              <span>Past Work</span>
-                            </button>
-                          ) : null}
                         </div>
                       </motion.div>
                     </motion.div>
