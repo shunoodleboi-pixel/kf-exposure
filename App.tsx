@@ -712,8 +712,6 @@ export function App() {
   return (
     <div className="min-h-screen bg-[#111111] text-[#F8F8F8] font-sans antialiased selection:bg-[#F8F8F8] selection:text-[#111111]">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
-
         :root {
           --font-heading: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
           --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -910,7 +908,7 @@ export function App() {
                 className="flex"
                 style={{ gap: `${cardGapPx}px` }}
               >
-                {SERVICES_DATA.map((service) => (
+                {SERVICES_DATA.map((service, serviceIdx) => (
                   <article
                     key={service.id}
                     ref={(el) => {
@@ -929,6 +927,8 @@ export function App() {
                     <img
                       src={service.image}
                       alt={service.imageAlt}
+                      loading={serviceIdx < 2 ? 'eager' : 'lazy'}
+                      decoding="async"
                       className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/20" />
@@ -1586,6 +1586,8 @@ export function App() {
                                   <img
                                     src={sample.url}
                                     alt={sample.caption}
+                                    loading={sIdx < 2 ? 'eager' : 'lazy'}
+                                    decoding="async"
                                     className="w-full h-auto block"
                                   />
                                 )}
