@@ -107,7 +107,7 @@ const NAV_LINKS = [
 const ALL_SERVICES_DATA: ServiceItem[] = [
   {
     "id": "sports",
-    "category": "Photo & Video",
+    "category": "Photography",
     "title": "Sports",
     "tagline": "High-shutter action coverage for track meets, court games, school tournaments, and endurance events.",
     "image": "https://i.postimg.cc/x13dKBCJ/IMG-7303.avif",
@@ -115,8 +115,7 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
     "overview": "High-shutter action coverage for track meets, court games, school tournaments, and endurance events.",
     "whatToExpect": [
       "Personalised action & candid photos of you",
-      "Team photos & group photoshoots",
-      "Highlight video reels of key plays and moments"
+      "Team photos & group photoshoots"
     ],
     "rates": [
       "Lead photo: $40/hr",
