@@ -1036,16 +1036,13 @@ export function App() {
               <p className="text-[11px] uppercase tracking-[0.22em] text-black/50 mb-2">
                 01 / About
               </p>
-              <h2 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-[0.04em]">
+              <h2 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-[0.04em]">
                 About Me
               </h2>
 
-              <div className="mt-6 space-y-4 text-base sm:text-lg leading-relaxed text-[#222222] font-light">
+              <div className="mt-6 sm:mt-8 text-lg sm:text-xl lg:text-2xl leading-relaxed text-[#222222] font-light">
                 <p>
-                  Hey, I&apos;m <span className="font-medium text-[#111111]">kf.exposure</span> — a Singapore-based photographer and videographer focused on clean framing, natural colour, and capturing real energy as it unfolds.
-                </p>
-                <p className="text-sm sm:text-base text-black/70">
-                  From high-shutter court and track sports to golden-hour portraits, private celebrations, and dusk automotive shoots, every session is tailored around clear direction and fast, reliable delivery.
+                  Hey, I&apos;m Brian Tay, former President of National Junior College Production Society, with over 100 hours of school photo and video coverage. From fast-paced sports to slow musical events, I aim to take my learnt skills from school to the real world — capturing moments as they happen, for others, as I have for my school.
                 </p>
               </div>
 
