@@ -113,9 +113,9 @@ export function AboutCollage({ items, onOpen }: CollageProps) {
   const rowStyles = ['collage-left [--collage-speed:60s]', 'collage-right [--collage-speed:70s]'];
 
   return (
-    <div className="collage relative" aria-label="Past work collage" role="region">
+    <div className="collage relative md:absolute md:inset-0" aria-label="Past work collage" role="region">
       {/* Desktop / tablet */}
-      <div className="hidden md:grid grid-cols-3 gap-3 h-[560px] lg:h-[620px] overflow-hidden collage-mask-y">
+      <div className="hidden md:grid grid-cols-3 gap-3 h-full overflow-hidden collage-mask-y">
         {columns.map((col, c) => (
           <div key={c} className="relative overflow-hidden">
             <div className={`flex flex-col ${columnStyles[c]}`}>
