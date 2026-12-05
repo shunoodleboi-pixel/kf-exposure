@@ -112,7 +112,7 @@ const ABOUT_BLOCKS: { id: string; heading: string; content: React.ReactNode }[] 
   {
     // PLACEHOLDER TEXT — replace with your own.
     id: 'why',
-    heading: 'Why Choose Me',
+    heading: 'Why Work With Me',
     content: (
       <>
         <p>
