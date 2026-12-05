@@ -51,6 +51,7 @@ export interface GalleryMediaItem {
   aspect: string;
   orientation: 'landscape' | 'vertical';
   type?: 'image' | 'video';
+  poster?: string; // still shown before a video loads
 }
 
 export interface ServiceItem {
@@ -190,8 +191,8 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
     "category": "Video",
     "title": "Videography",
     "tagline": "Event coverage, highlight videos and short-form content — filmed and edited in-house.",
-    "image": "https://i.postimg.cc/6QzL1HH9/IMG-3161.jpg",
-    "imageAlt": "Event videography coverage",
+    "image": "/work/ndp-parade.jpg",
+    "imageAlt": "Parade formations on a school field, filmed from the stands",
     "overview": "Event coverage, highlight videos and short-form content — filmed and edited in-house.",
     "whatToExpect": [
       "Event coverage and highlight videos, filmed handheld or on gimbal",
@@ -205,7 +206,16 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
     ],
     "timings": "Hourly shoot sessions · 5–10 days delivery depending on length",
     "deliverables": "Edited videos in landscape or vertical formats, ready to post.",
-    "sampleImages": []
+    "sampleImages": [
+      {
+        "url": "/work/ndp-parade.mp4",
+        "poster": "/work/ndp-parade.jpg",
+        "caption": "Videography · Parade timelapse",
+        "aspect": "Landscape · 16:9",
+        "orientation": "landscape",
+        "type": "video"
+      }
+    ]
   },
   {
     "id": "portraits",

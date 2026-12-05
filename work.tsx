@@ -7,6 +7,7 @@ export interface WorkItem {
   url: string;
   caption: string;
   type: 'image' | 'video';
+  poster?: string;
   serviceId: string;
   serviceTitle: string;
 }
@@ -20,6 +21,7 @@ export function buildWorkItems(services: ServiceItem[]): WorkItem[] {
         url: m.url,
         caption: m.caption,
         type: m.type === 'video' ? ('video' as const) : ('image' as const),
+        poster: m.poster,
         serviceId: s.id,
         serviceTitle: s.title,
       }))
@@ -69,9 +71,21 @@ function Tile({
     >
       {item.type === 'video' ? (
         <>
-          <video src={item.url} muted playsInline preload="metadata" className={imgClassName} />
-          <span className="absolute inset-0 flex items-center justify-center">
-            <Play className="w-5 h-5 fill-white text-white drop-shadow" />
+          {/* Silent, looping clip — plays like a moving photo in the collage. */}
+          <video
+            src={item.url}
+            poster={item.poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+            className={imgClassName}
+          />
+          <span className="pointer-events-none absolute top-2 right-2 inline-flex items-center gap-1 bg-black/55 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.16em] text-white">
+            <Play className="w-2.5 h-2.5 fill-white" />
+            Video
           </span>
         </>
       ) : (
@@ -263,8 +277,11 @@ export function Lightbox({ items, index, onIndexChange, onClose }: LightboxProps
                 {item.type === 'video' ? (
                   <video
                     src={item.url}
+                    poster={item.poster}
                     controls
                     autoPlay
+                    muted
+                    loop
                     playsInline
                     className="max-w-full max-h-[calc(100vh-7rem)] block"
                   />
