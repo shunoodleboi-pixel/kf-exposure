@@ -1040,7 +1040,8 @@ export function App() {
                 About Me
               </h2>
 
-              <div className="mt-6 sm:mt-8 text-lg sm:text-xl lg:text-2xl leading-relaxed text-[#222222] font-light">
+              {/* Add more <p> paragraphs here — spacing between them is automatic. */}
+              <div className="mt-6 sm:mt-8 max-w-[34rem] space-y-5 font-heading font-normal text-base/[1.8] sm:text-[17px]/[1.8] lg:text-lg/[1.8] tracking-[0.005em] text-black/75">
                 <p>
                   Hey, I&apos;m Brian Tay, former President of National Junior College Production Society, with over 100 hours of school photo and video coverage. From fast-paced sports to slow musical events, I aim to take my learnt skills from school to the real world — capturing moments as they happen, for others, as I have for my school.
                 </p>
