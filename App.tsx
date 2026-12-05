@@ -76,8 +76,8 @@ const HERO_IMAGES: { url: string; alt: string }[] = [
     alt: 'Softball field action',
   },
   {
-    url: 'https://i.postimg.cc/6QzL1HHt/IMG-3144.jpg',
-    alt: 'Live event coverage',
+    url: '/hero-guitar.jpg',
+    alt: 'Close-up of a guitarist playing under coloured stage lights',
   },
   {
     url: 'https://i.postimg.cc/qvx54xbH/Whats-App-Image-2026-12-01-at-11-24-43-PM.jpg',
