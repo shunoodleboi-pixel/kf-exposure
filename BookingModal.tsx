@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Send, MessageCircle, CheckCircle2 } from 'lucide-react';
+import { X, Send, CheckCircle2 } from 'lucide-react';
 
-// WhatsApp number in international format, digits only (Singapore +65).
-export const WHATSAPP_NUMBER = '6588187498';
-export const WHATSAPP_DISPLAY = '+65 8818 7498';
-export const whatsappLink = (text?: string) =>
-  `https://wa.me/${WHATSAPP_NUMBER}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+// Telegram username (without the @). Links open a chat with you; `text` pre-fills the message.
+export const TELEGRAM_USERNAME = 'shunodle';
+export const TELEGRAM_DISPLAY = '@shunodle';
+export const telegramLink = (text?: string) =>
+  `https://t.me/${TELEGRAM_USERNAME}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 
 export const BOOKING_SHOOT_TYPES = [
   'Sports',
@@ -98,7 +98,7 @@ export function BookingModal({ open, presetShootType, onClose }: BookingModalPro
       `• Location: ${location.trim()}`,
       details.trim() ? `• Details: ${details.trim()}` : null,
     ].filter((l): l is string => l !== null);
-    const link = whatsappLink(lines.join('\n'));
+    const link = telegramLink(lines.join('\n'));
     window.open(link, '_blank', 'noopener,noreferrer');
     setSentLink(link);
   };
@@ -170,7 +170,7 @@ export function BookingModal({ open, presetShootType, onClose }: BookingModalPro
                     Almost done
                   </p>
                   <p className="mt-2 max-w-md text-sm text-white/70 leading-relaxed">
-                    WhatsApp should have opened with your booking details filled in.
+                    Telegram should have opened with your booking details filled in.
                     Just press <span className="text-white font-medium">send</span> and
                     I&apos;ll get back to you to confirm availability.
                   </p>
@@ -181,7 +181,7 @@ export function BookingModal({ open, presetShootType, onClose }: BookingModalPro
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 bg-white text-[#111111] px-5 py-3 text-xs font-medium uppercase tracking-[0.14em] hover:bg-white/90 transition-colors"
                     >
-                      <MessageCircle className="w-4 h-4" />
+                      <Send className="w-4 h-4" />
                       <span>Didn&apos;t open? Tap here</span>
                     </a>
                     <button
@@ -196,7 +196,7 @@ export function BookingModal({ open, presetShootType, onClose }: BookingModalPro
               ) : (
                 <form onSubmit={handleSubmit} className="px-5 sm:px-8 py-6 space-y-4">
                   <p className="text-sm text-white/65 leading-relaxed">
-                    Fill in your shoot details and they&apos;ll be sent to me on WhatsApp.
+                    Fill in your shoot details and they&apos;ll be sent to me on Telegram.
                     A 50% deposit confirms your date.
                   </p>
 
@@ -320,7 +320,7 @@ export function BookingModal({ open, presetShootType, onClose }: BookingModalPro
 
                   <div className="pt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
                     <p className="text-[11px] text-white/40">
-                      * Required · Sends to WhatsApp {WHATSAPP_DISPLAY}
+                      * Required · Sends to Telegram {TELEGRAM_DISPLAY}
                     </p>
                     <button
                       type="submit"
