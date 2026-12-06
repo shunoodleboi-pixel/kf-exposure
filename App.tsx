@@ -6,8 +6,8 @@ import { AboutCollage, Lightbox, buildWorkItems, type WorkItem } from './work';
 import {
   BookingModal,
   BOOKING_SHOOT_TYPES,
-  WHATSAPP_DISPLAY,
-  whatsappLink,
+  TELEGRAM_DISPLAY,
+  telegramLink,
 } from './BookingModal';
 import {
   Instagram,
@@ -15,7 +15,6 @@ import {
   X,
   ArrowUpRight,
   CalendarCheck,
-  MessageCircle,
   Star,
   Send,
   CheckCircle2,
@@ -918,13 +917,13 @@ export function App() {
               </a>
             ))}
             <a
-              href={whatsappLink("Hi kf.exposure! I'd like to ask about a shoot.")}
+              href={telegramLink("Hi kf.exposure! I'd like to ask about a shoot.")}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`WhatsApp ${WHATSAPP_DISPLAY}`}
+              aria-label={`Telegram ${TELEGRAM_DISPLAY}`}
               className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#F8F8F8] border border-white/25 px-3.5 py-2 hover:bg-white hover:text-[#111111] transition-colors"
             >
-              <MessageCircle className="w-3.5 h-3.5" />
+              <Send className="w-3.5 h-3.5" />
             </a>
             <a
               href={INSTAGRAM_URL}
@@ -1051,13 +1050,13 @@ export function App() {
               <span>Book a Shoot</span>
             </button>
             <a
-              href={whatsappLink("Hi kf.exposure! I'd like to ask about a shoot.")}
+              href={telegramLink("Hi kf.exposure! I'd like to ask about a shoot.")}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-1 inline-flex items-center justify-center gap-2 text-[11px] sm:text-xs uppercase tracking-[0.16em] text-white/70 hover:text-white transition-colors"
             >
-              <MessageCircle className="w-3.5 h-3.5" />
-              <span>or WhatsApp {WHATSAPP_DISPLAY}</span>
+              <Send className="w-3.5 h-3.5" />
+              <span>or Telegram <span className="normal-case tracking-[0.06em]">{TELEGRAM_DISPLAY}</span></span>
             </a>
           </div>
         </div>
@@ -1732,14 +1731,14 @@ export function App() {
                               >
                                 Book a Shoot
                               </button>{' '}
-                              to send your details, message me on WhatsApp at{' '}
+                              to send your details, message me on Telegram at{' '}
                               <a
-                                href={whatsappLink()}
+                                href={telegramLink()}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="font-medium text-[#111111] underline underline-offset-4 hover:opacity-75"
                               >
-                                {WHATSAPP_DISPLAY}
+                                {TELEGRAM_DISPLAY}
                               </a>
                               , or DM on Instagram{' '}
                               <a
@@ -1778,7 +1777,7 @@ export function App() {
             Let&apos;s start creating.
           </h2>
           <p className="mt-4 max-w-xl mx-auto text-sm sm:text-base text-white/65 leading-relaxed">
-            Have a shoot date, match, or idea in mind? Send your details through the booking form, WhatsApp, or Instagram and let&apos;s lock it in.
+            Have a shoot date, match, or idea in mind? Send your details through the booking form, Telegram, or Instagram and let&apos;s lock it in.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-xs sm:max-w-none mx-auto">
             <button
@@ -1790,13 +1789,13 @@ export function App() {
               <span>Book a Shoot</span>
             </button>
             <a
-              href={whatsappLink("Hi kf.exposure! I'd like to ask about a shoot.")}
+              href={telegramLink("Hi kf.exposure! I'd like to ask about a shoot.")}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2.5 border border-white/30 text-white px-7 py-3.5 text-xs sm:text-sm font-medium uppercase tracking-[0.16em] hover:bg-white hover:text-[#111111] transition-colors"
             >
-              <MessageCircle className="w-4 h-4" />
-              <span>WhatsApp</span>
+              <Send className="w-4 h-4" />
+              <span>Telegram</span>
             </a>
             <a
               href={INSTAGRAM_URL}
