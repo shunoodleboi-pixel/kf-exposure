@@ -1022,10 +1022,6 @@ export function App() {
         </div>
 
         <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-8 text-center flex flex-col items-center">
-          <p className="text-[11px] sm:text-xs uppercase tracking-[0.28em] text-white/65 mb-4">
-            Singapore · Visual Storytelling
-          </p>
-
           <h1 className="font-heading text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-bold uppercase tracking-[0.08em] text-white leading-[1.02]">
             PHOTO · VIDEO
           </h1>
