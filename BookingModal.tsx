@@ -14,6 +14,7 @@ export const BOOKING_SHOOT_TYPES = [
   'Portraits',
   'Events',
   'Automotive',
+  'Commercial/Brand',
   'Other',
 ];
 

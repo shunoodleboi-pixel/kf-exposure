@@ -391,8 +391,8 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
     "category": "Photo & Video",
     "title": "Commercial/Brand",
     "tagline": "Crisp product visuals, workspace lookbooks, and campaign assets built for modern brands and local businesses.",
-    "image": "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=1200&q=80",
-    "imageAlt": "Commercial and brand photography",
+    "image": "/work/commercial-like-sotong.jpg",
+    "imageAlt": "Two models facing away to show the printed backs of black and white t-shirts in a studio",
     "overview": "Crisp product visuals, workspace lookbooks, and campaign assets built for modern brands and local businesses.",
     "whatToExpect": [
       "Pre-shoot alignment on moodboard, shot list, and brand look",
@@ -405,7 +405,6 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
     ],
     "timings": "Half-day or hourly bookings · 3–5 days turnaround",
     "deliverables": "Commercial-ready stills & usage-tailored crops.",
-    "hidden": true,
     "sampleImages": []
   },
   {
@@ -1511,6 +1510,7 @@ export function App() {
                       >
                         <option value="Sports">Sports</option>
                         <option value="Videography">Videography</option>
+                        <option value="Commercial/Brand">Commercial/Brand</option>
                         <option value="Portraits">Portraits</option>
                         <option value="Events">Events</option>
                         <option value="Automotive">Automotive</option>
