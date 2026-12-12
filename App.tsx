@@ -279,6 +279,48 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
         "caption": "Portrait · Wide Editorial Composition",
         "aspect": "Portrait · Uncropped",
         "orientation": "landscape"
+      },
+      {
+        "url": "/work/portraits/dsc00541.jpg",
+        "caption": "Portrait · Picnic with a book",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/portraits/dsc00544.jpg",
+        "caption": "Portrait · Picnic, looking up",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/portraits/dsc00551.jpg",
+        "caption": "Portrait · Garden swing, golden light",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/portraits/dsc00555.jpg",
+        "caption": "Portrait · Garden swing, full length",
+        "aspect": "Portrait · 2:3",
+        "orientation": "vertical"
+      },
+      {
+        "url": "/work/portraits/dsc00562.jpg",
+        "caption": "Portrait · Izakaya, warm interior",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/portraits/dsc00564.jpg",
+        "caption": "Portrait · Izakaya, framed by the counter",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/portraits/dsc00566.jpg",
+        "caption": "Portrait · Izakaya, backlit window",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
       }
     ]
   },
@@ -391,8 +433,8 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
     "category": "Photo & Video",
     "title": "Commercial/Brand",
     "tagline": "Crisp product visuals, workspace lookbooks, and campaign assets built for modern brands and local businesses.",
-    "image": "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=1200&q=80",
-    "imageAlt": "Commercial and brand photography",
+    "image": "/work/commercial-like-sotong.jpg",
+    "imageAlt": "Two models facing away to show the printed backs of black and white t-shirts in a studio",
     "overview": "Crisp product visuals, workspace lookbooks, and campaign assets built for modern brands and local businesses.",
     "whatToExpect": [
       "Pre-shoot alignment on moodboard, shot list, and brand look",
@@ -405,8 +447,80 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
     ],
     "timings": "Half-day or hourly bookings · 3–5 days turnaround",
     "deliverables": "Commercial-ready stills & usage-tailored crops.",
-    "hidden": true,
-    "sampleImages": []
+    "sampleImages": [
+      {
+        "url": "/work/commercial/dsc00611.jpg",
+        "caption": "Commercial/Brand · BLUR?! tees, studio pose",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/commercial/dsc00614.jpg",
+        "caption": "Commercial/Brand · Like Sotong tees, back prints",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/commercial/dsc00570.jpg",
+        "caption": "Commercial/Brand · Black tee, studio portrait",
+        "aspect": "Portrait · 2:3",
+        "orientation": "vertical"
+      },
+      {
+        "url": "/work/commercial/dsc00574.jpg",
+        "caption": "Commercial/Brand · Black tee with shoulder bag",
+        "aspect": "Portrait · 2:3",
+        "orientation": "vertical"
+      },
+      {
+        "url": "/work/commercial/dsc00581.jpg",
+        "caption": "Commercial/Brand · Cat print tee, back view on chair",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/commercial/dsc00582.jpg",
+        "caption": "Commercial/Brand · Duo pose with armchair",
+        "aspect": "Portrait · 2:3",
+        "orientation": "vertical"
+      },
+      {
+        "url": "/work/commercial/dsc00591.jpg",
+        "caption": "Commercial/Brand · Cat print tee back, duo with armchair",
+        "aspect": "Portrait · 2:3",
+        "orientation": "vertical"
+      },
+      {
+        "url": "/work/commercial/dsc00592.jpg",
+        "caption": "Commercial/Brand · Ghost cat tees, duo standing",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/commercial/dsc00610.jpg",
+        "caption": "Commercial/Brand · BLUR?! tees, thinking pose",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/commercial/dsc00548.jpg",
+        "caption": "Commercial/Brand · Cat tee, picnic reading",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/commercial/dsc00557.jpg",
+        "caption": "Commercial/Brand · Cat tee print on the garden swing",
+        "aspect": "Portrait · 2:3",
+        "orientation": "vertical"
+      },
+      {
+        "url": "/work/commercial/dsc00558.jpg",
+        "caption": "Commercial/Brand · Tees laid out on a picnic mat",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      }
+    ]
   },
   {
     "id": "short-form",
@@ -1511,6 +1625,7 @@ export function App() {
                       >
                         <option value="Sports">Sports</option>
                         <option value="Videography">Videography</option>
+                        <option value="Commercial/Brand">Commercial/Brand</option>
                         <option value="Portraits">Portraits</option>
                         <option value="Events">Events</option>
                         <option value="Automotive">Automotive</option>
