@@ -279,6 +279,48 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
         "caption": "Portrait · Wide Editorial Composition",
         "aspect": "Portrait · Uncropped",
         "orientation": "landscape"
+      },
+      {
+        "url": "/work/portraits/dsc00541.jpg",
+        "caption": "Portrait · Picnic with a book",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/portraits/dsc00544.jpg",
+        "caption": "Portrait · Picnic, looking up",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/portraits/dsc00551.jpg",
+        "caption": "Portrait · Garden swing, golden light",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/portraits/dsc00555.jpg",
+        "caption": "Portrait · Garden swing, full length",
+        "aspect": "Portrait · 2:3",
+        "orientation": "vertical"
+      },
+      {
+        "url": "/work/portraits/dsc00562.jpg",
+        "caption": "Portrait · Izakaya, warm interior",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/portraits/dsc00564.jpg",
+        "caption": "Portrait · Izakaya, framed by the counter",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/portraits/dsc00566.jpg",
+        "caption": "Portrait · Izakaya, backlit window",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
       }
     ]
   },
@@ -457,6 +499,24 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
       {
         "url": "/work/commercial/dsc00610.jpg",
         "caption": "Commercial/Brand · BLUR?! tees, thinking pose",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/commercial/dsc00548.jpg",
+        "caption": "Commercial/Brand · Cat tee, picnic reading",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/commercial/dsc00557.jpg",
+        "caption": "Commercial/Brand · Cat tee print on the garden swing",
+        "aspect": "Portrait · 2:3",
+        "orientation": "vertical"
+      },
+      {
+        "url": "/work/commercial/dsc00558.jpg",
+        "caption": "Commercial/Brand · Tees laid out on a picnic mat",
         "aspect": "Landscape · 3:2",
         "orientation": "landscape"
       }
