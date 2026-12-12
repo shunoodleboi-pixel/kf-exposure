@@ -405,7 +405,62 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
     ],
     "timings": "Half-day or hourly bookings · 3–5 days turnaround",
     "deliverables": "Commercial-ready stills & usage-tailored crops.",
-    "sampleImages": []
+    "sampleImages": [
+      {
+        "url": "/work/commercial/dsc00611.jpg",
+        "caption": "Commercial/Brand · BLUR?! tees, studio pose",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/commercial/dsc00614.jpg",
+        "caption": "Commercial/Brand · Like Sotong tees, back prints",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/commercial/dsc00570.jpg",
+        "caption": "Commercial/Brand · Black tee, studio portrait",
+        "aspect": "Portrait · 2:3",
+        "orientation": "vertical"
+      },
+      {
+        "url": "/work/commercial/dsc00574.jpg",
+        "caption": "Commercial/Brand · Black tee with shoulder bag",
+        "aspect": "Portrait · 2:3",
+        "orientation": "vertical"
+      },
+      {
+        "url": "/work/commercial/dsc00581.jpg",
+        "caption": "Commercial/Brand · Cat print tee, back view on chair",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/commercial/dsc00582.jpg",
+        "caption": "Commercial/Brand · Duo pose with armchair",
+        "aspect": "Portrait · 2:3",
+        "orientation": "vertical"
+      },
+      {
+        "url": "/work/commercial/dsc00591.jpg",
+        "caption": "Commercial/Brand · Cat print tee back, duo with armchair",
+        "aspect": "Portrait · 2:3",
+        "orientation": "vertical"
+      },
+      {
+        "url": "/work/commercial/dsc00592.jpg",
+        "caption": "Commercial/Brand · Ghost cat tees, duo standing",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      },
+      {
+        "url": "/work/commercial/dsc00610.jpg",
+        "caption": "Commercial/Brand · BLUR?! tees, thinking pose",
+        "aspect": "Landscape · 3:2",
+        "orientation": "landscape"
+      }
+    ]
   },
   {
     "id": "short-form",
