@@ -70,7 +70,17 @@ function Tile({
       tabIndex={duplicate ? -1 : 0}
       className={`group relative shrink-0 overflow-hidden bg-[#E6E6E6] ${className}`}
     >
-      {item.type === 'video' ? (
+      {item.type === 'video' && duplicate && item.poster ? (
+        // Loop copies of a video show its still, so only one copy of each clip plays at a time.
+        <img
+          src={item.poster}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className={imgClassName}
+        />
+      ) : item.type === 'video' ? (
         <>
           {/* Silent, looping clip — plays like a moving photo in the collage. */}
           <video

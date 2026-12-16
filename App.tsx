@@ -222,6 +222,30 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
         "aspect": "Landscape · 16:9",
         "orientation": "landscape",
         "type": "video"
+      },
+      {
+        "url": "/work/video/onlysun-shirt-drop.mp4",
+        "poster": "/work/video/onlysun-shirt-drop-poster.jpg",
+        "caption": "Videography · onlySUN shirt drop",
+        "aspect": "Portrait · 9:16",
+        "orientation": "vertical",
+        "type": "video"
+      },
+      {
+        "url": "/work/video/onlysun-shirt-flip.mp4",
+        "poster": "/work/video/onlysun-shirt-flip-poster.jpg",
+        "caption": "Videography · onlySUN shirt flip, overhead",
+        "aspect": "Portrait · 9:16",
+        "orientation": "vertical",
+        "type": "video"
+      },
+      {
+        "url": "/work/video/onlysun-circle-pan.mp4",
+        "poster": "/work/video/onlysun-circle-pan-poster.jpg",
+        "caption": "Videography · onlySUN collection, circling overhead",
+        "aspect": "Portrait · 9:16",
+        "orientation": "vertical",
+        "type": "video"
       }
     ]
   },
