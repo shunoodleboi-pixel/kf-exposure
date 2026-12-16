@@ -170,6 +170,12 @@ export function AboutCollage({ items, onOpen }: CollageProps) {
   const eqPhoneOverflow = phoneOverflowFor === filter;
 
   // Filter buttons: "All" plus one per type of work, in the order they first appear.
+  // Work can belong to more than one category; "All" shows each piece only once.
+  const uniqueItems = useMemo(() => {
+    const seen = new Set<string>();
+    return items.filter((i) => (seen.has(i.url) ? false : (seen.add(i.url), true)));
+  }, [items]);
+
   const categories = useMemo(() => {
     const seen = new Map<string, { id: string; label: string; count: number }>();
     items.forEach((item) => {
@@ -177,12 +183,12 @@ export function AboutCollage({ items, onOpen }: CollageProps) {
       if (c) c.count += 1;
       else seen.set(item.serviceId, { id: item.serviceId, label: item.serviceTitle, count: 1 });
     });
-    return [{ id: 'all', label: 'All', count: items.length }, ...seen.values()];
-  }, [items]);
+    return [{ id: 'all', label: 'All', count: uniqueItems.length }, ...seen.values()];
+  }, [items, uniqueItems]);
 
   const shown = useMemo(
-    () => (filter === 'all' ? items : items.filter((i) => i.serviceId === filter)),
-    [items, filter]
+    () => (filter === 'all' ? uniqueItems : items.filter((i) => i.serviceId === filter)),
+    [items, uniqueItems, filter]
   );
 
   if (items.length === 0) return null;
