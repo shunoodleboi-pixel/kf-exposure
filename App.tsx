@@ -543,6 +543,30 @@ const ALL_SERVICES_DATA: ServiceItem[] = [
         "caption": "Commercial/Brand · Tees laid out on a picnic mat",
         "aspect": "Landscape · 3:2",
         "orientation": "landscape"
+      },
+      {
+        "url": "/work/video/onlysun-shirt-drop.mp4",
+        "poster": "/work/video/onlysun-shirt-drop-poster.jpg",
+        "caption": "Commercial/Brand · onlySUN shirt drop",
+        "aspect": "Portrait · 9:16",
+        "orientation": "vertical",
+        "type": "video"
+      },
+      {
+        "url": "/work/video/onlysun-shirt-flip.mp4",
+        "poster": "/work/video/onlysun-shirt-flip-poster.jpg",
+        "caption": "Commercial/Brand · onlySUN shirt flip, overhead",
+        "aspect": "Portrait · 9:16",
+        "orientation": "vertical",
+        "type": "video"
+      },
+      {
+        "url": "/work/video/onlysun-circle-pan.mp4",
+        "poster": "/work/video/onlysun-circle-pan-poster.jpg",
+        "caption": "Commercial/Brand · onlySUN collection, circling overhead",
+        "aspect": "Portrait · 9:16",
+        "orientation": "vertical",
+        "type": "video"
       }
     ]
   },
